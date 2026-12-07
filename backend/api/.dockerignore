@@ -1,0 +1,8 @@
+venv/
+media/
+db.sqlite3
+.env
+__pycache__/
+*.pyc
+voices/
+samples/

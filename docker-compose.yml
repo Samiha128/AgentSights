@@ -1,0 +1,91 @@
+# تشغيل محلي للتطوير:  docker compose up --build
+# خدمات: db (Postgres) · redis (الطابور) · migrate (مرة واحدة) · web (API) · worker (التحليل) · beat (المهام الدورية)
+
+x-backend: &backend
+  build: ./backend/api
+  env_file: ./backend/api/.env
+  environment: &backend-env
+    DB_NAME: agentsights
+    DB_USER: agentsights
+    DB_PASSWORD: dev-password-change-me
+    DB_HOST: db
+    DB_PORT: "5432"
+    CELERY_BROKER_URL: redis://redis:6379/0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agentsights
+      POSTGRES_USER: agentsights
+      POSTGRES_PASSWORD: dev-password-change-me
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentsights -d agentsights"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    # appendonly: الطابور ينجو من إعادة تشغيل Redis (مقابل كتابة إضافية على القرص).
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # يعمل مرة واحدة وينتهي، فلا يتسابق web وworker على إنشاء الجداول.
+  migrate:
+    <<: *backend
+    command: ["python", "manage.py", "migrate", "--noinput"]
+
+  web:
+    <<: *backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/app/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # العامل والـ web يشتركان في مجلد media: هذا ما يسمح للعامل بقراءة الملف المرفوع.
+  # على خادمين منفصلين سنحتاج تخزينًا مشتركًا (S3...) بدل القرص المحلي.
+  # --concurrency=1: كل مكالمة تستعمل كل أنوية المعالج (Whisper)، فتوازي مكالمتين يبطّئهما معًا ويضاعف الذاكرة.
+  # للمزيد من الإنتاجية نزيد عدد حاويات worker (docker compose up --scale worker=N) لا الـ concurrency.
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "api", "worker", "-l", "info", "--concurrency=1"]
+    environment:
+      <<: *backend-env
+      PRELOAD_MODELS: "1"
+    volumes:
+      - media:/app/media
+      - models:/models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # نسخة واحدة فقط من beat دائمًا، وإلا نُفِّذت المهام الدورية مرتين.
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "api", "beat", "-l", "info"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  models:  # نماذج Whisper وpyannote (مئات الميغابايت): لا تُنزَّل من جديد عند كل إعادة بناء

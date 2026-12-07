@@ -1,0 +1,75 @@
+{
+  "duration": 57.58,
+  "voices": {
+    "agent": "en_US-amy-medium",
+    "customer": "en_US-ryan-medium"
+  },
+  "turns": [
+    {
+      "speaker": "agent",
+      "start": 0.0,
+      "end": 6.88,
+      "text": "Thank you for calling Northwind Telecom. My name is Sarah. How may I help you today?"
+    },
+    {
+      "speaker": "customer",
+      "start": 7.43,
+      "end": 11.53,
+      "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed."
+    },
+    {
+      "speaker": "agent",
+      "start": 12.08,
+      "end": 20.14,
+      "text": "I am sorry to hear that. I understand how frustrating a double charge can be. Let me look at your account."
+    },
+    {
+      "speaker": "customer",
+      "start": 20.69,
+      "end": 23.17,
+      "text": "Thank you. The charges were both on the third of the month."
+    },
+    {
+      "speaker": "agent",
+      "start": 23.72,
+      "end": 32.26,
+      "text": "I can see them now. You are right, there are two identical payments. I will refund the second one right away."
+    },
+    {
+      "speaker": "customer",
+      "start": 32.81,
+      "end": 34.6,
+      "text": "Great. How long will the refund take?"
+    },
+    {
+      "speaker": "agent",
+      "start": 35.15,
+      "end": 42.54,
+      "text": "It usually takes three to five business days. I will also send you a confirmation email today."
+    },
+    {
+      "speaker": "customer",
+      "start": 43.09,
+      "end": 45.02,
+      "text": "That is perfect. Thank you so much for your help."
+    },
+    {
+      "speaker": "agent",
+      "start": 45.57,
+      "end": 50.13,
+      "text": "You are very welcome. Is there anything else I can help you with?"
+    },
+    {
+      "speaker": "customer",
+      "start": 50.68,
+      "end": 52.39,
+      "text": "No, that is all. Have a great day."
+    },
+    {
+      "speaker": "agent",
+      "start": 52.94,
+      "end": 57.03,
+      "text": "Thank you for calling Northwind Telecom. Goodbye."
+    }
+  ]
+}

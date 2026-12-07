@@ -1,0 +1,39 @@
+{
+  "duration": 22.17,
+  "voices": {
+    "agent": "en_US-ryan-medium",
+    "customer": "en_US-amy-medium"
+  },
+  "turns": [
+    {
+      "speaker": "agent",
+      "start": 0.0,
+      "end": 3.88,
+      "text": "Good morning, thank you for calling Northwind Telecom. How can I assist you?"
+    },
+    {
+      "speaker": "customer",
+      "start": 4.43,
+      "end": 8.97,
+      "text": "Hello. I would like to know the price of your premium plan."
+    },
+    {
+      "speaker": "agent",
+      "start": 9.52,
+      "end": 14.23,
+      "text": "Of course. The premium plan costs fifty nine dollars a month and includes unlimited data."
+    },
+    {
+      "speaker": "customer",
+      "start": 14.78,
+      "end": 19.53,
+      "text": "Wonderful, that is exactly what I wanted to know. Thank you."
+    },
+    {
+      "speaker": "agent",
+      "start": 20.08,
+      "end": 21.62,
+      "text": "My pleasure. Have a lovely day."
+    }
+  ]
+}

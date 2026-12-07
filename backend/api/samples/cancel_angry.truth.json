@@ -1,0 +1,71 @@
+{
+  "duration": 47.49,
+  "voices": {
+    "agent": "en_US-lessac-medium",
+    "customer": "en_GB-alan-medium"
+  },
+  "turns": [
+    {
+      "speaker": "agent",
+      "start": 0.0,
+      "end": 3.23,
+      "text": "Thank you for calling Northwind Telecom. How can I help you?"
+    },
+    {
+      "speaker": "customer",
+      "start": 3.78,
+      "end": 10.35,
+      "text": "I want to cancel my service right now. This is the third time my internet has been down this week."
+    },
+    {
+      "speaker": "agent",
+      "start": 10.9,
+      "end": 14.7,
+      "text": "Please calm down sir. Our records show no outage in your area."
+    },
+    {
+      "speaker": "customer",
+      "start": 14.0,
+      "end": 21.59,
+      "text": "That is ridiculous. I do not care what your records say. I am paying for a service that does not work.",
+      "overlaps_previous": true
+    },
+    {
+      "speaker": "agent",
+      "start": 22.14,
+      "end": 25.1,
+      "text": "I can offer you a ten percent discount if you stay with us."
+    },
+    {
+      "speaker": "customer",
+      "start": 24.4,
+      "end": 32.22,
+      "text": "I do not want a discount. I want my internet to work. Nobody has helped me and I am done with this company.",
+      "overlaps_previous": true
+    },
+    {
+      "speaker": "agent",
+      "start": 32.77,
+      "end": 37.09,
+      "text": "I am afraid I cannot do anything about the outage. You will need to call back later."
+    },
+    {
+      "speaker": "customer",
+      "start": 37.64,
+      "end": 41.27,
+      "text": "Unbelievable. Cancel my account immediately."
+    },
+    {
+      "speaker": "agent",
+      "start": 41.82,
+      "end": 45.0,
+      "text": "Fine. I will transfer you to the cancellation department."
+    },
+    {
+      "speaker": "customer",
+      "start": 45.55,
+      "end": 46.94,
+      "text": "Thanks for nothing."
+    }
+  ]
+}

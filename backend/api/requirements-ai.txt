@@ -1,0 +1,21 @@
+faster-whisper>=1.1
+# ctranslate2 4.9.x ينهار (access violation) عند تحميل أي نموذج على Windows 11 بناء 26300 مع i7-12700H.
+# 4.6.0 جُرِّب وعمل. نقيّده حتى لا يرفعه pip تلقائيًا؛ ارفعه لاحقًا بعد اختبار.
+ctranslate2>=4.6,<4.9
+# النسخ القديمة من ctranslate2 تستورد pkg_resources.
+setuptools<81
+numpy>=1.26
+# PyAV 17+ حذف معاملًا يستعمله faster-whisper 1.2.1 (TypeError: metadata_errors).
+av>=14,<17
+# onnxruntime 1.32 ينهار (segfault) في vad_filter على هذا الجهاز؛ 1.20.1 جُرِّب وعمل.
+onnxruntime>=1.20,<1.22
+
+# ── فصل المتحدثين (pyannote 3.x ↔ pipeline speaker-diarization-3.1) ──
+# torch/torchaudio لا نضعهما هنا: يُثبَّتان بنسخة CPU من فهرس PyTorch (انظر Dockerfile).
+#   pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+# pyannote 3.4 ينهار مع torchaudio >= 2.9 (AudioMetaData محذوف)، فنثبّت 2.5.1.
+pyannote.audio>=3.3,<4
+speechbrain>=1.0,<1.1
+pytorch-metric-learning>=2.5,<3
+# huggingface_hub 1.x+ حذف use_auth_token الذي يستعمله pyannote 3.x.
+huggingface_hub>=0.24,<1.0

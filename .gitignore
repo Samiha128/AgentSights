@@ -1,0 +1,43 @@
+# Dependencies / virtualenvs
+node_modules/
+venv/
+.venv/
+env/
+
+# Next.js / build output
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Environment / secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Databases, uploads, media
+*.sqlite3
+*.db
+media/
+voices/
+
+# Logs
+*.log
+npm-debug.log*
+$log
+%LOGFILE%
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,22 @@
+venv/
+media/
+db.sqlite3
+.env
+__pycache__/
+*.pyc
+voices/
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+build/
