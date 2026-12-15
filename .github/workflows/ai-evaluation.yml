@@ -1,0 +1,80 @@
+# Evaluation dyal model dyal sentiment b model 7a9i9i (machi tests dyal code: hadi kat9is JODA dyal model).
+# 3lach mn3zl 3la backend-tests.yml?
+#   - tqil: kay-t7ml torch + model (~540MB). Kayt-cache, walakin mazal ahtal mn 3chrat tests.
+#   - natijtha raqam (accuracy), machi "pass/fail" dyal code. Hna kan7to "gate": ila n-nzl taht l-3otba, kay-fchl l-run.
+#
+# Kayt-chghl: (1) b ydek mn tab Actions (workflow_dispatch), (2) mli tbddel ai/sentiment.py wla data dyal eval.
+name: AI evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_accuracy:
+        description: "L-3otba: ila accuracy a9all mn hadi, l-run kay-fchl"
+        default: "0.55"
+  push:
+    branches: [main]
+    paths:
+      - "backend/api/ai/sentiment.py"
+      - "backend/api/samples/*.truth.json"
+      - "backend/api/samples/eval_sentiment.py"
+      - ".github/workflows/ai-evaluation.yml"
+  pull_request:
+    paths:
+      - "backend/api/ai/sentiment.py"
+      - "backend/api/samples/*.truth.json"
+      - "backend/api/samples/eval_sentiment.py"
+      - ".github/workflows/ai-evaluation.yml"
+
+concurrency:
+  group: ai-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sentiment:
+    name: Sentiment model evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend/api
+    env:
+      HF_HOME: ${{ github.workspace }}/.hf-cache
+      # 0.55 = a9all b chwiya mn l-baseline dyal "negative dima" (50%) w a9all mn l-raqam l-7ali (58%).
+      SENTIMENT_MIN_ACCURACY: ${{ inputs.min_accuracy || '0.55' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/api/requirements-ai.txt
+
+      # nfs torch dyal Dockerfile (2.5.1 CPU). Machi ga3 requirements-ai.txt: ma7tajinch Whisper wla pyannote hna.
+      - run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=4.40,<5"
+
+      # Model kayt-tnzzl mra wa7da w kayb9a f cache. Bdl "v1" ila bddelti l-model bach yt-tnzzl jdid.
+      - uses: actions/cache@v4
+        with:
+          path: .hf-cache
+          key: hf-sentiment-v1
+
+      - name: Evaluate the model on the labelled customer turns
+        run: python samples/eval_sentiment.py | tee eval.txt
+
+      - name: Show the result in the run summary
+        if: always()
+        run: |
+          { echo "### Sentiment evaluation"; echo '```'; cat eval.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sentiment-eval
+          path: backend/api/eval.txt

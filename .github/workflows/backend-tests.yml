@@ -1,0 +1,181 @@
+# Tests dyal backend, mqssmin 7asb noo3 (kol job = 3la 7ssab swal mkhtalef).
+# Mchi lkol f job wa7ed: ila tkssr chi 7aja, katchouf mn l-3onwan chno tkssr (unit? migrations? Celery?).
+#
+#   unit         tests bla DB w bla services       (logic dyal AI: behavior, diarization, sentiment...)
+#   api-auth     tests dyal API + authentication/authorization   (Postgres)
+#   integration  DB + Celery: tasks, sweepers, pipeline + smoke test b broker 7a9i9i   (Postgres + Redis)
+#   migrations   migrations ma3mlinch mshakil f Postgres: makemigrations --check, migrate forward/backward
+#
+# L-AI evaluation (model dyal sentiment b model 7a9i9i) f workflow mn3zl: ai-evaluation.yml, 7it tqil (kayhbt 540MB).
+name: Backend tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+
+# Push jdid 3la nfs branch = n7bssou l-run l9dim (kay-wfr minutes).
+concurrency:
+  group: backend-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: backend/api
+
+env:
+  PYTHON_VERSION: "3.12"   # nfs version dyal Dockerfile
+  DEBUG: "True"
+  SECRET_KEY: ci-only-not-a-secret
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/api/requirements*.txt
+      - run: pip install -r requirements.txt
+      # SimpleTestCase: ma kat-chghl-ch DB. Ma kan-installiw-ch torch wla transformers: tests kay-sta3mlo classifier mzyf.
+      - run: python manage.py test calls.tests_ai calls.tests_behavior calls.tests_sentiment -v 2
+
+  api-auth:
+    name: API + Auth tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: agentsights
+          POSTGRES_USER: agentsights
+          POSTGRES_PASSWORD: ci-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agentsights -d agentsights"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DB_NAME: agentsights
+      DB_USER: agentsights
+      DB_PASSWORD: ci-password
+      DB_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/api/requirements*.txt
+      - run: pip install -r requirements-prod.txt
+      - run: python manage.py test calls.tests calls.tests_auth -v 2
+
+  integration:
+    name: Integration tests (DB + Celery)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: agentsights
+          POSTGRES_USER: agentsights
+          POSTGRES_PASSWORD: ci-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agentsights -d agentsights"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DB_NAME: agentsights
+      DB_USER: agentsights
+      DB_PASSWORD: ci-password
+      DB_HOST: localhost
+      CELERY_BROKER_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/api/requirements*.txt
+      # ffprobe: worker kayt2kkd bih bli l-fichier audio 7a9i9i (pipeline.probe_audio)
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        working-directory: .
+      - run: pip install -r requirements-prod.txt
+
+      # 1) tests b DB 7a9i9iya: tasks (claim/retry/sweepers) w pipeline. Celery hna kat-nfdh in-process (.apply()).
+      - run: python manage.py test calls.tests_queue calls.tests_pipeline -v 2
+
+      # 2) Smoke test b broker w worker 7a9i9iyin: katchof Redis + autodiscover + serialization.
+      - name: Celery smoke test
+        env:
+          ANALYSIS_BACKEND: stub
+          FAKE_ANALYSIS_SECONDS: "0"
+        run: |
+          python manage.py migrate --noinput
+          celery -A api worker -l info --concurrency=1 > worker.log 2>&1 &
+          sleep 8
+          python scripts/celery_smoke.py || { echo "--- worker log ---"; cat worker.log; exit 1; }
+
+  migrations:
+    name: Migration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: agentsights
+          POSTGRES_USER: agentsights
+          POSTGRES_PASSWORD: ci-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agentsights -d agentsights"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DB_NAME: agentsights
+      DB_USER: agentsights
+      DB_PASSWORD: ci-password
+      DB_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/api/requirements*.txt
+      - run: pip install -r requirements-prod.txt
+      - name: No model change is missing a migration
+        run: python manage.py makemigrations --check --dry-run
+      - name: Migrate a fresh Postgres from zero
+        run: python manage.py migrate --noinput
+      - name: Migrations go backward and forward
+        run: python manage.py test calls.tests_migrations -v 2
+
+  # Check wa7ed li n7ttouh "required" f branch protection, bdal 4 checks.
+  all-green:
+    name: Backend tests passed
+    if: always()
+    needs: [unit, api-auth, integration, migrations]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "unit=${{ needs.unit.result }} api-auth=${{ needs.api-auth.result }} integration=${{ needs.integration.result }} migrations=${{ needs.migrations.result }}"
+          test "${{ needs.unit.result }}" = success && test "${{ needs.api-auth.result }}" = success \
+            && test "${{ needs.integration.result }}" = success && test "${{ needs.migrations.result }}" = success
+        working-directory: .
