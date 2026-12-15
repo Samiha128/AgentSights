@@ -4,94 +4,11 @@ import { useState, useEffect } from "react";
 import { FileText } from "lucide-react";
 import { PageHeader, SearchInput, StatsCard } from "@/components/ui";
 import { ReportCard, ReportDetailModal } from "@/components/reports";
-import { reportsApi, callsApi } from "@/lib/api";
-import { DEMO_TEAM_REPORTS } from "@/lib/demoData";
-
-interface Report {
-  id: number;
-  agentName: string;
-  agentEmail: string;
-  type: "weekly" | "monthly";
-  period: string;
-  date: string;
-  overallScore: number;
-  totalCalls: number;
-  avgCallDuration: string;
-  trend: "up" | "down" | "stable";
-  strengths: string[];
-  improvements: string[];
-  topSkills: { skill: string; score: number }[];
-}
-
-function formatDuration(seconds: number | null | undefined): string {
-  if (!seconds || seconds <= 0) return "0:00";
-  const m = Math.floor(seconds / 60);
-  const s = Math.round(seconds % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function mapTrend(raw: string | null | undefined): "up" | "down" | "stable" {
-  if (raw === "improving") return "up";
-  if (raw === "declining") return "down";
-  return "stable";
-}
-
-function mapReport(r: any): Report {
-  const startDate = r.start_date
-    ? new Date(r.start_date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "";
-  const endDate = r.end_date
-    ? new Date(r.end_date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "";
-
-  const topSkills: { skill: string; score: number }[] = [];
-  if (r.empathy_score != null)
-    topSkills.push({ skill: "Empathy", score: Math.round(r.empathy_score) });
-  if (r.professionalism_score != null)
-    topSkills.push({
-      skill: "Professionalism",
-      score: Math.round(r.professionalism_score),
-    });
-  if (r.problem_solving_score != null)
-    topSkills.push({
-      skill: "Problem Solving",
-      score: Math.round(r.problem_solving_score),
-    });
-
-  return {
-    id: r.id,
-    agentName: r.agent_name || r.agent_username || "Unknown",
-    agentEmail: r.agent_email || r.agent_username || "",
-    type: (r.report_type as "weekly" | "monthly") || "weekly",
-    period: startDate && endDate ? `${startDate} – ${endDate}` : startDate,
-    date: r.generated_at
-      ? new Date(r.generated_at).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })
-      : "",
-    overallScore: Math.round((r.average_behavioral_score ?? 0) * 100),
-    totalCalls: r.total_calls ?? 0,
-    avgCallDuration: formatDuration(r.average_call_duration),
-    trend: mapTrend(r.behavioral_trend),
-    strengths: Array.isArray(r.strengths) ? r.strengths : [],
-    improvements: Array.isArray(r.weaknesses)
-      ? r.weaknesses
-      : Array.isArray(r.recommendations)
-        ? r.recommendations
-        : [],
-    topSkills,
-  };
-}
+import { callsApi, reportsApi, usersApi } from "@/lib/api";
+import { mapTeamReport, type TeamReport as Report } from "@/lib/reports";
+import { errorMessage } from "@/lib/mappers";
+import { Button } from "@/components/ui";
+import ErrorPanel from "@/components/ui/ErrorPanel";
 
 export default function TeamReports() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -100,55 +17,51 @@ export default function TeamReports() {
   const [callsAvgScore, setCallsAvgScore] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [isDemo, setIsDemo] = useState(false);
+  const [error, setError] = useState("");
+  const [progress, setProgress] = useState("");
+
+  const fetchReports = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const [list, stats] = await Promise.all([reportsApi.listVisible(), callsApi.getStats()]);
+      setReports(list.map(mapTeamReport));
+      setCallsAvgScore(stats.avg_score); // fallback when no report exists yet
+    } catch (err) {
+      setError(errorMessage(err, "Could not load the reports."));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchReports = async () => {
-      try {
-        setLoading(true);
-        const [reportsRes, callsRes] = await Promise.all([
-          reportsApi.getAgentReports(),
-          callsApi.getMyCalls(),
-        ]);
-        const rawData = reportsRes.data;
-        const data = Array.isArray(rawData) ? rawData : rawData?.reports || [];
-        setReports(data.map(mapReport));
-        setIsDemo(false);
-
-        // Fallback avg score from call-level behavioral_score
-        const calls: any[] = callsRes.data || [];
-        const scored = calls.filter(
-          (c) =>
-            c.behavioral_score != null && !isNaN(Number(c.behavioral_score)),
-        );
-        if (scored.length > 0) {
-          setCallsAvgScore(
-            Math.round(
-              scored.reduce(
-                (s: number, c: any) => s + Number(c.behavioral_score),
-                0,
-              ) / scored.length,
-            ),
-          );
-        }
-      } catch (error) {
-        console.error("Failed to fetch reports:", error);
-        setReports(DEMO_TEAM_REPORTS as Report[]);
-        setIsDemo(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchReports();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // One request per agent, one after the other: each may call the LLM, and a burst would hit the provider's rate limit.
+  const generateForTeam = async () => {
+    setError("");
+    try {
+      const team = (await usersApi.listSubordinates()) as { id: number; first_name: string; username: string }[];
+      for (let i = 0; i < team.length; i++) {
+        setProgress(`Generating ${i + 1} of ${team.length}…`);
+        await reportsApi.generateReport(team[i].id, "week");
+      }
+      await fetchReports();
+    } catch (err) {
+      setError(errorMessage(err, "Could not generate the team reports."));
+    } finally {
+      setProgress("");
+    }
+  };
 
   // Fetch full report detail (with all fields) when user clicks View
   const handleViewReport = async (reportId: number) => {
     try {
       setLoadingDetail(true);
       const response = await reportsApi.getReportDetail(reportId);
-      setSelectedReport(mapReport(response.data));
+      setSelectedReport(mapTeamReport(response.data));
     } catch (error) {
       console.error("Failed to fetch report detail:", error);
       // Fallback to list data
@@ -165,6 +78,8 @@ export default function TeamReports() {
       report.agentEmail.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesSearch;
   });
+
+  if (error && reports.length === 0) return <ErrorPanel message={error} onRetry={fetchReports} />;
 
   if (loading) {
     return (
@@ -184,11 +99,9 @@ export default function TeamReports() {
         title="Team Reports"
         subtitle="View and analyze your team's performance reports"
         action={
-          isDemo ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/[0.08] px-3 py-1.5 text-[12px] text-amber-300">
-              Demo data
-            </span>
-          ) : undefined
+          <Button size="sm" loading={progress !== ""} disabled={progress !== ""} onClick={generateForTeam}>
+            {progress || "Generate weekly reports"}
+          </Button>
         }
       />
 

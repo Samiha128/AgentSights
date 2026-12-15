@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 voices/
 samples/
+celerybeat-schedule*
+celerybeat.pid

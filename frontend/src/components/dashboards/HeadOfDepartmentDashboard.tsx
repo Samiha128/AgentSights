@@ -1,78 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Users, Phone, Award, Sparkles } from "lucide-react";
-import { PageHeader, StatsCard, Badge, ActionCard } from "@/components/ui";
-import { usersApi, callsApi } from "@/lib/api";
+import { Users, Phone, Award } from "lucide-react";
+import { PageHeader, StatsCard, ActionCard } from "@/components/ui";
+import ErrorPanel from "@/components/ui/ErrorPanel";
+import { callsApi, countOf } from "@/lib/api";
+import { useApi } from "@/lib/useApi";
 import { useAuthStore } from "@/store/authStore";
-
-interface DashboardStats {
-  totalTeamMembers: number;
-  totalTeamCalls: number;
-  avgTeamScore: number | null;
-}
-
-// Demo-only fallback shown when the API is unreachable. Never replaces live data.
-const DEMO_STATS: DashboardStats = {
-  totalTeamMembers: 8,
-  totalTeamCalls: 642,
-  avgTeamScore: 91,
-};
 
 export default function HeadOfDepartmentDashboard() {
   const { user } = useAuthStore();
-  const [stats, setStats] = useState<DashboardStats>({
-    totalTeamMembers: 0,
-    totalTeamCalls: 0,
-    avgTeamScore: null,
+  const { data: stats, loading, error, reload } = useApi(async () => {
+    const [calls, totalTeamMembers] = await Promise.all([callsApi.getStats(), countOf("/users/subordinates/")]);
+    return { totalTeamMembers, totalTeamCalls: calls.total_calls, avgTeamScore: calls.avg_score };
   });
-  const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [subordinatesRes, callsRes] = await Promise.all([
-          usersApi.getSubordinates(),
-          callsApi.getMyCalls(), // For HoD, this returns all subordinates' calls
-        ]);
-
-        const subordinates = subordinatesRes.data || [];
-        const calls = callsRes.data || [];
-
-        const scoredCalls = calls.filter(
-          (c: any) =>
-            c.behavioral_score != null && !isNaN(Number(c.behavioral_score)),
-        );
-        const avgTeamScore =
-          scoredCalls.length > 0
-            ? Math.round(
-                scoredCalls.reduce(
-                  (sum: number, c: any) => sum + Number(c.behavioral_score),
-                  0,
-                ) / scoredCalls.length,
-              )
-            : null;
-
-        setStats({
-          totalTeamMembers: subordinates.length,
-          totalTeamCalls: calls.length,
-          avgTeamScore,
-        });
-      } catch (error) {
-        console.error("Failed to fetch dashboard data:", error);
-        setIsDemo(true);
-        setStats(DEMO_STATS);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  if (loading) {
+  if (loading || !stats) {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
         <div className="h-9 w-72 animate-pulse rounded-lg bg-white/[0.05]" />
@@ -96,8 +38,9 @@ export default function HeadOfDepartmentDashboard() {
     );
   }
 
-  const isEmpty =
-    !isDemo && stats.totalTeamMembers === 0 && stats.totalTeamCalls === 0;
+  if (error) return <ErrorPanel message={error} onRetry={reload} />;
+
+  const isEmpty = stats !== null && stats.totalTeamMembers === 0 && stats.totalTeamCalls === 0;
 
   return (
     <div className="space-y-6">
@@ -105,13 +48,6 @@ export default function HeadOfDepartmentDashboard() {
         title={`Welcome back, ${user?.first_name || user?.username || "Manager"}!`}
         subtitle="Monitor and manage your team's performance"
         eyebrow="Department overview"
-        action={
-          isDemo ? (
-            <Badge variant="warning">
-              <Sparkles className="h-3 w-3" /> Demo data
-            </Badge>
-          ) : undefined
-        }
       />
 
       {/* Stats */}
@@ -119,20 +55,20 @@ export default function HeadOfDepartmentDashboard() {
         <StatsCard
           icon={Users}
           label="Team Members"
-          value={stats.totalTeamMembers}
+          value={stats!.totalTeamMembers}
           accent="violet"
         />
         <StatsCard
           icon={Phone}
           label="Total Calls"
-          value={stats.totalTeamCalls}
+          value={stats!.totalTeamCalls}
           accent="blue"
         />
         <StatsCard
           icon={Award}
           label="Avg Team Score"
           value={
-            stats.avgTeamScore != null ? `${stats.avgTeamScore}/100` : "N/A"
+            stats!.avgTeamScore != null ? `${stats!.avgTeamScore}/100` : "N/A"
           }
           accent="emerald"
         />

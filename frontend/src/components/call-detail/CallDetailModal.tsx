@@ -1,18 +1,15 @@
 "use client";
 
-import { CalendarDays, Clock3, Gauge, Phone, Sparkles } from "lucide-react";
-import { Badge, Modal } from "@/components/ui";
-import { CSATBadge } from "@/components/ui";
-import { DEMO_CALLS } from "@/lib/demoData";
+import { useEffect, useState } from "react";
+import { CalendarDays, Clock3, Gauge, Phone, Quote, Sparkles } from "lucide-react";
+import { Badge, CSATBadge, Modal } from "@/components/ui";
+import { callsApi } from "@/lib/api";
+import { errorMessage, formatDuration, mapCallDetail } from "@/lib/mappers";
+import type { CallDetail } from "@/lib/types";
 
 interface CallDetailModalProps {
   callId: number;
   onClose: () => void;
-}
-
-function formatDuration(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 function formatDate(value: string): string {
@@ -34,11 +31,40 @@ const SENTIMENT_VARIANT = {
   negative: "danger",
 } as const;
 
-export default function CallDetailModal({
-  callId,
-  onClose,
-}: CallDetailModalProps) {
-  const call = DEMO_CALLS.find((item) => item.id === callId);
+const STATUS_VARIANT = { analyzed: "success", pending: "warning", failed: "danger" } as const;
+
+const label = (value: string) => value.replace(/_/g, " ");
+
+function List({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
+      <h4 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-slate-400">{title}</h4>
+      <ul className="space-y-1.5 text-[13px] text-slate-300">
+        {items.map((item, i) => (
+          <li key={i}>• {item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function CallDetailModal({ callId, onClose }: CallDetailModalProps) {
+  const [call, setCall] = useState<CallDetail | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false; // the user may close the modal (or open another call) before the answer arrives
+    setCall(null);
+    setError("");
+    callsApi
+      .getCallDetail(callId)
+      .then((res) => !cancelled && setCall(mapCallDetail(res.data)))
+      .catch((err) => !cancelled && setError(errorMessage(err, "This recording is not available.")));
+    return () => {
+      cancelled = true;
+    };
+  }, [callId]);
 
   return (
     <Modal
@@ -46,87 +72,111 @@ export default function CallDetailModal({
       onClose={onClose}
       size="lg"
       title="Call details"
-      description={call ? `Recording #${call.id} · ${call.agent_name}` : "Recording details"}
+      description={call ? `Recording #${call.id} · ${call.agentName}` : "Recording details"}
     >
-      {!call ? (
-        <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-5 py-10 text-center text-sm text-slate-400">
-          This recording is no longer available in the demo dataset.
+      {error ? (
+        <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-5 py-10 text-center text-sm text-slate-400" role="alert">
+          {error}
         </div>
+      ) : !call ? (
+        <div className="h-48 animate-pulse rounded-xl bg-white/[0.04]" aria-busy="true" aria-label="Loading call" />
       ) : (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3">
-            <Badge variant={SENTIMENT_VARIANT[call.sentiment]}>
-              {call.sentiment}
-            </Badge>
-            <Badge
-              variant={
-                call.status === "analyzed"
-                  ? "success"
-                  : call.status === "pending"
-                    ? "warning"
-                    : "danger"
-              }
-            >
-              {call.status}
-            </Badge>
-            {call.predicted_csat != null && (
-              <CSATBadge score={call.predicted_csat} />
+            {call.sentiment && <Badge variant={SENTIMENT_VARIANT[call.sentiment]}>{call.sentiment}</Badge>}
+            <Badge variant={STATUS_VARIANT[call.status]}>{call.status}</Badge>
+            {call.intent && <Badge variant="info">{label(call.intent)}</Badge>}
+            {call.resolution && <Badge variant={call.resolution === "resolved" ? "success" : "warning"}>{call.resolution}</Badge>}
+            {call.estimatedCsat != null && (
+              <span title="Estimated from sentiment, resolution and agent quality (rule-based, not a survey)">
+                <CSATBadge score={call.estimatedCsat} />
+              </span>
             )}
           </div>
+
+          {call.status === "failed" && call.errorMessage && (
+            <p className="rounded-lg border border-rose-400/20 bg-rose-500/[0.06] p-3 text-[13px] text-rose-200">{call.errorMessage}</p>
+          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
               <div className="mb-2 grid h-9 w-9 place-items-center rounded-lg border border-[#8b85ff]/20 bg-[#7c5cfc]/10">
                 <CalendarDays className="h-4 w-4 text-[#a5b4fc]" />
               </div>
-              <p className="text-[11px] uppercase tracking-wide text-slate-500">
-                Date
-              </p>
-              <p className="mt-1 text-sm font-medium text-white">
-                {formatDate(call.call_date)}
-              </p>
+              <p className="text-[11px] uppercase tracking-wide text-slate-500">Date</p>
+              <p className="mt-1 text-sm font-medium text-white">{formatDate(call.callDate)}</p>
             </div>
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
               <div className="mb-2 grid h-9 w-9 place-items-center rounded-lg border border-sky-400/20 bg-sky-400/10">
                 <Clock3 className="h-4 w-4 text-sky-300" />
               </div>
-              <p className="text-[11px] uppercase tracking-wide text-slate-500">
-                Duration
-              </p>
-              <p className="mt-1 text-sm font-medium text-white">
-                {formatDuration(call.duration)}
-              </p>
+              <p className="text-[11px] uppercase tracking-wide text-slate-500">Duration</p>
+              <p className="mt-1 text-sm font-medium text-white">{formatDuration(call.duration)}</p>
             </div>
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
               <div className="mb-2 grid h-9 w-9 place-items-center rounded-lg border border-emerald-400/20 bg-emerald-400/10">
                 <Gauge className="h-4 w-4 text-emerald-300" />
               </div>
-              <p className="text-[11px] uppercase tracking-wide text-slate-500">
-                Behavioral score
-              </p>
-              <p className="mt-1 text-sm font-medium text-white">
-                {call.score}/100
-              </p>
+              <p className="text-[11px] uppercase tracking-wide text-slate-500">Quality score</p>
+              <p className="mt-1 text-sm font-medium text-white">{call.score != null ? `${call.score}/100` : "—"}</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
               <Sparkles className="h-4 w-4 text-[#a5b4fc]" />
-              Demo analysis summary
+              Summary
             </h3>
             <p className="text-[13px] leading-relaxed text-slate-400">
-              {call.sentiment === "positive"
-                ? "The customer conversation stayed constructive and ended with a clear resolution."
-                : call.sentiment === "neutral"
-                  ? "The exchange was factual with a neutral tone and a complete hand-off."
-                  : "The conversation included friction; coaching on empathy and next steps is recommended."}
+              {call.summary ?? "No AI summary for this call (it needs an LLM key, or the call is still being analysed)."}
             </p>
           </div>
 
+          <div className="grid gap-3 sm:grid-cols-3">
+            <List title="Strengths" items={call.strengths} />
+            <List title="To improve" items={call.improvements} />
+            <List title="Coaching" items={call.coaching} />
+          </div>
+
+          {call.rubric.length > 0 && (
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
+              <h3 className="mb-3 text-sm font-semibold text-white">Agent rubric</h3>
+              <ul className="space-y-3">
+                {call.rubric.map((item) => (
+                  <li key={item.criterion} className="text-[13px]">
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="capitalize">{label(item.criterion)}</span>
+                      <span className="font-semibold text-white">{item.score}/5</span>
+                    </div>
+                    <p className="mt-1 flex gap-1.5 text-[12px] italic text-slate-500">
+                      <Quote className="mt-0.5 h-3 w-3 shrink-0" />
+                      {item.evidence}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {call.turns.length > 0 && (
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
+              <h3 className="mb-3 text-sm font-semibold text-white">Transcript</h3>
+              <ul className="max-h-60 space-y-2 overflow-y-auto pr-1 text-[13px]">
+                {call.turns.map((turn, i) => (
+                  <li key={i} className="text-slate-400">
+                    <span className={`mr-2 text-[11px] font-semibold uppercase ${turn.role === "customer" ? "text-amber-300" : "text-sky-300"}`}>
+                      {turn.role}
+                    </span>
+                    {turn.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 text-[12px] text-slate-500">
             <Phone className="h-3.5 w-3.5" />
-            Agent: {call.agent_name} (@{call.agent_username})
+            Agent: {call.agentName}
           </div>
         </div>
       )}

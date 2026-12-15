@@ -3,6 +3,10 @@ import logging
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
+from django.db.models import Avg, Count, FloatField, Q
+from django.db.models.fields.json import KT
+from django.db.models.functions import Cast
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
@@ -11,7 +15,7 @@ from rest_framework.views import APIView
 from .models import Call
 from .permissions import IsAgent
 from .selectors import calls_visible_to
-from .serializers import CallDetailSerializer, CallSerializer, CallUploadSerializer
+from .serializers import CallDetailSerializer, CallSerializer, CallStatusSerializer, CallUploadSerializer
 from .tasks import enqueue_analysis
 from .validators import sha256_of
 
@@ -104,3 +108,53 @@ class CallDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         # 404 (machi 403) l-appel dyal ghirek: ma n-3tiw-ch l-ma3loma beli kayn.
         return calls_visible_to(self.request.user)
+
+
+class MyCallsView(generics.ListAPIView):
+    """The caller's OWN calls (an agent's personal list), whatever their role."""
+    serializer_class = CallSerializer
+
+    def get_queryset(self):
+        return Call.objects.filter(agent=self.request.user).select_related("agent")
+
+
+class CallStatusView(generics.RetrieveAPIView):
+    serializer_class = CallStatusSerializer
+
+    def get_queryset(self):
+        return calls_visible_to(self.request.user)
+
+
+class QueueStatusView(APIView):
+    """How busy the analysis queue is, counted over the calls THIS user may see (never other people's activity)."""
+
+    def get(self, request):
+        today = timezone.localdate()
+        counts = calls_visible_to(request.user).aggregate(
+            in_queue=Count("id", filter=Q(status=Call.Status.PENDING)),
+            processing=Count("id", filter=Q(status=Call.Status.PROCESSING)),
+            completed_today=Count("id", filter=Q(status=Call.Status.COMPLETED, finished_at__date=today)),
+            failed_today=Count("id", filter=Q(status=Call.Status.FAILED, updated_at__date=today)),
+        )
+        return Response({"awaiting_import": 0, **counts})  # awaiting_import: reserved for the external call-centre import
+
+
+class CallStatsView(APIView):
+    """
+    Headline numbers for the dashboards, computed by the DATABASE over the calls this user may see.
+    The dashboards used to download every call just to count them; this is one small query instead.
+    """
+
+    def get(self, request):
+        agg = calls_visible_to(request.user).aggregate(
+            total_calls=Count("id"),
+            analyzed_calls=Count("id", filter=Q(status=Call.Status.COMPLETED)),
+            avg_duration=Avg("duration_sec"),
+            avg_score=Avg(Cast(KT("results__stages__scoring__quality__score"), FloatField())),
+        )
+        return Response({
+            "total_calls": agg["total_calls"],
+            "analyzed_calls": agg["analyzed_calls"],
+            "avg_duration": round(agg["avg_duration"]) if agg["avg_duration"] is not None else 0,
+            "avg_score": round(agg["avg_score"]) if agg["avg_score"] is not None else None,  # None = nothing scored yet
+        })

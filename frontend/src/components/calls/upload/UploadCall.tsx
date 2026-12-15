@@ -6,7 +6,6 @@ import { Button, PageHeader, useToast } from "@/components/ui";
 import { useAnalysisStore } from "@/store/analysisStore";
 import DropZone from "./DropZone";
 import FileListItem, { UploadedFile } from "./FileListItem";
-import ModelSelector from "./ModelSelector";
 import UploadStats from "./UploadStats";
 import UploadTips from "./UploadTips";
 
@@ -45,10 +44,9 @@ const validateFile = (file: File): string | null => {
 
 export default function UploadCall() {
   const toast = useToast();
-  const { setFiles, setSummarizationModel } = useAnalysisStore();
+  const { setFiles } = useAnalysisStore();
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
-  const [selectedModel, setSelectedModel] = useState<"gpt4" | "local">("gpt4");
   const intervalsRef = useRef<ReturnType<typeof setInterval>[]>([]);
 
   useEffect(() => {
@@ -70,7 +68,6 @@ export default function UploadCall() {
       toast.error("No files ready for analysis.");
       return;
     }
-    setSummarizationModel(selectedModel);
     setUploadedFiles([]);
     setFiles(
       successfulFiles.map((f) => ({
@@ -84,7 +81,7 @@ export default function UploadCall() {
         successfulFiles.length === 1 ? "" : "s"
       }.`,
     );
-  }, [uploadedFiles, selectedModel, setFiles, setSummarizationModel, toast]);
+  }, [uploadedFiles, setFiles, toast]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -222,12 +219,6 @@ export default function UploadCall() {
 
           {hasSuccessfulUploads && allFilesUploaded && (
             <>
-              <div className="mt-6 border-t border-white/[0.06] pt-5">
-                <ModelSelector
-                  selectedModel={selectedModel}
-                  onSelectModel={setSelectedModel}
-                />
-              </div>
               <div className="mt-2 border-t border-white/[0.06] pt-5">
                 <Button
                   size="lg"
@@ -238,7 +229,7 @@ export default function UploadCall() {
                   Send for analysis
                 </Button>
                 <p className="mt-3 text-center text-[11px] text-slate-500">
-                  Simulated upload and analysis. Nothing is sent to a server.
+                  The recordings are uploaded to the server when you press the button, then analysed there.
                 </p>
               </div>
             </>

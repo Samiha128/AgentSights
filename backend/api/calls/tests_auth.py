@@ -4,12 +4,12 @@ Authentication w Authorization: 3 as2ila mn3zlin (kol wa7ed fih tests dyalo):
   - Authorization  : wach 3ndk l7a9 f had l-action? (role)
   - Isolation      : wach t9dr tchouf data dyal ghirek? (404, machi 403, bach ma n3tiwch l-ma3loma beli kayn)
 
-Hna kan-sta3mlo credentials 7a9i9iya (Basic auth) machi force_authenticate: force_authenticate kay-tjawz l-authentication
+Hna kan-sta3mlo login 7a9i9i (JWT cookies) machi force_authenticate: force_authenticate kay-tjawz l-authentication
 koulha, donc ma kay-9issch walo mn hadchi.
 """
-import base64
 import tempfile
 
+from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
@@ -21,44 +21,95 @@ from .tests import wav_upload
 TMP = tempfile.mkdtemp()
 
 
-def basic(username, password):
-    return "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode()
-
-
 @override_settings(MEDIA_ROOT=TMP)
 class AuthenticationTests(APITestCase):
+    """Real login (cookies), no force_authenticate: force_authenticate skips the whole authentication layer."""
+
     def setUp(self):
         self.agent = MyUser.objects.create_user("agent", password="s3cret-pass")
+        cache.clear()  # the login throttle lives in the cache
 
-    def get_list(self, authorization=None):
-        if authorization:
-            self.client.credentials(HTTP_AUTHORIZATION=authorization)
-        return self.client.get("/api/calls/")
+    def login(self, username="agent", password="s3cret-pass"):
+        return self.client.post("/api/users/login/", {"username": username, "password": password}, format="json")
 
     def test_no_credentials_is_rejected_everywhere(self):
-        for method, url in (("get", "/api/calls/"), ("get", "/api/calls/1/"), ("post", "/api/calls/upload/")):
+        for method, url in (("get", "/api/calls/"), ("get", "/api/calls/1/"), ("post", "/api/calls/upload/"), ("get", "/api/users/me/")):
             r = getattr(self.client, method)(url)
-            self.assertIn(r.status_code, (401, 403), f"{method} {url}")
+            self.assertEqual(r.status_code, 401, f"{method} {url}")
 
-    def assertRejected(self, response):
-        # 401 wla 403: DRF kayrj3 403 mli SessionAuthentication hiya l-awla f REST_FRAMEWORK (ma3ndhach WWW-Authenticate).
-        # L-mohim hna: l-talab t-rfad. L-code dyal status machi hwa l-mohim, w tbdilo mn b3d ma ykssrch l-test.
-        self.assertIn(response.status_code, (401, 403))
+    def test_login_sets_httponly_cookies_and_unlocks_the_api(self):
+        r = self.login()
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["user"]["username"], "agent")
+        for name in ("access_token", "refresh_token"):
+            self.assertTrue(r.cookies[name]["httponly"], name)
+            self.assertNotIn(name, r.data)  # tokens are never in the JSON body, JavaScript must not see them
+        self.assertEqual(r.cookies["refresh_token"]["path"], "/api/users/token/")  # sent only to the refresh endpoint
+        self.assertEqual(self.client.get("/api/calls/").status_code, 200)
+        self.assertEqual(self.client.get("/api/users/me/").data["username"], "agent")
 
-    def test_valid_credentials_work(self):
-        self.assertEqual(self.get_list(basic("agent", "s3cret-pass")).status_code, 200)
+    def test_response_never_leaks_the_password_hash(self):
+        self.assertNotIn("password", self.login().data["user"])
 
-    def test_wrong_password_is_rejected(self):
-        self.assertRejected(self.get_list(basic("agent", "wrong")))
+    def test_wrong_password_and_unknown_user_give_the_same_answer(self):
+        a, b = self.login(password="wrong"), self.login(username="ghost")
+        self.assertEqual((a.status_code, b.status_code), (401, 401))
+        self.assertEqual(a.data, b.data)  # do not reveal which usernames exist
+        self.assertNotIn("access_token", a.cookies)
 
-    def test_unknown_user_is_rejected(self):
-        self.assertRejected(self.get_list(basic("ghost", "s3cret-pass")))
-
-    def test_deactivated_user_is_rejected_even_with_the_right_password(self):
-        """L-agent li t7yed (is_active=False) ma ykhssoch y-dkhl, 7ta ila 3ndo password s7i7."""
+    def test_deactivated_user_cannot_log_in(self):
         self.agent.is_active = False
         self.agent.save()
-        self.assertRejected(self.get_list(basic("agent", "s3cret-pass")))
+        self.assertEqual(self.login().status_code, 401)
+
+    def test_deactivated_user_is_cut_off_even_with_a_valid_token(self):
+        self.login()
+        self.agent.is_active = False
+        self.agent.save()
+        self.assertEqual(self.client.get("/api/calls/").status_code, 401)
+
+    def test_refresh_issues_a_new_access_token_without_a_new_login(self):
+        self.login()
+        old = self.client.cookies["access_token"].value
+        self.client.cookies.pop("access_token")
+        r = self.client.post("/api/users/token/refresh/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("access_token", r.cookies)
+        self.assertNotEqual(r.cookies["access_token"].value, "")
+        self.assertEqual(self.client.get("/api/calls/").status_code, 200)
+
+    def test_refresh_without_cookie_or_with_garbage_is_rejected(self):
+        self.assertEqual(self.client.post("/api/users/token/refresh/").status_code, 401)
+        self.client.cookies["refresh_token"] = "garbage"
+        self.assertEqual(self.client.post("/api/users/token/refresh/").status_code, 401)
+
+    def test_refresh_refuses_a_deactivated_user(self):
+        self.login()
+        self.agent.is_active = False
+        self.agent.save()
+        self.assertEqual(self.client.post("/api/users/token/refresh/").status_code, 401)
+
+    def test_logout_clears_the_cookies(self):
+        self.login()
+        r = self.client.post("/api/users/logout/")
+        self.assertEqual(r.status_code, 204)
+        self.assertEqual(r.cookies["access_token"].value, "")
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get("/api/calls/").status_code, 401)
+
+    def test_a_garbage_access_cookie_is_rejected_not_a_server_error(self):
+        self.client.cookies["access_token"] = "not.a.jwt"
+        self.assertEqual(self.client.get("/api/calls/").status_code, 401)
+
+    def test_basic_auth_is_no_longer_accepted(self):
+        import base64
+        token = base64.b64encode(b"agent:s3cret-pass").decode()
+        self.assertEqual(self.client.get("/api/calls/", HTTP_AUTHORIZATION=f"Basic {token}").status_code, 401)
+
+    def test_login_is_rate_limited(self):
+        codes = [self.login(password="wrong").status_code for _ in range(12)]
+        self.assertEqual(codes[:10], [401] * 10)
+        self.assertEqual(codes[10], 429)
 
     def test_new_users_default_to_the_least_privileged_role(self):
         self.assertEqual(MyUser.objects.create_user("x", password="x").role, MyUser.Role.AGENT)

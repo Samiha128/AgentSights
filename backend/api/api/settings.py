@@ -6,6 +6,7 @@ environment variable. L-code ma kay3rfch fin kayn l-serveur.
 (L-version l-kamla dyal l-ref mhfodha f settings_reference.py.txt)
 """
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -35,8 +36,10 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "corsheaders",
+    "companies",
     "users",
     "calls",
+    "reports",
 ]
 
 MIDDLEWARE = [
@@ -106,14 +109,24 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ── Auth API ─────────────────────────────────────────────────────────────
 # Phase 1: Session + Basic (sahl l-test b curl). Phase mn b3d: JWT f cookie HttpOnly.
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.authentication.BasicAuthentication",
-    ),
+    # JWT in httpOnly cookies only (see users/auth.py). No Basic auth: it would send the password on every request.
+    "DEFAULT_AUTHENTICATION_CLASSES": ("users.auth.CookieJWTAuthentication",),
+    "DEFAULT_THROTTLE_CLASSES": ("rest_framework.throttling.ScopedRateThrottle",),  # only views that set throttle_scope
+    "DEFAULT_THROTTLE_RATES": {"login": os.getenv("LOGIN_THROTTLE_RATE", "10/min")},
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
 }
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("ACCESS_TOKEN_MINUTES", "15"))),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(os.getenv("REFRESH_TOKEN_DAYS", "7"))),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+# Cookies are only sent over HTTPS outside DEBUG. SameSite=Lax blocks cross-site POSTs (CSRF) while still allowing normal
+# navigation. Frontend and API must share a site; if you deploy them on different sites you need SameSite=None + CSRF tokens.
+AUTH_COOKIE_SECURE = not DEBUG
+AUTH_COOKIE_SAMESITE = os.getenv("AUTH_COOKIE_SAMESITE", "Lax")
 
 CORS_ALLOWED_ORIGINS = [
     o.strip()

@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import { PageHeader, SearchInput } from "@/components/ui";
 import { TeamMemberList, MemberDetailModal } from "@/components/team";
-import { usersApi, callsApi, reportsApi } from "@/lib/api";
-import { DEMO_CALLS, DEMO_TEAM_MEMBERS } from "@/lib/demoData";
+import { usersApi, callsApi } from "@/lib/api";
+import { errorMessage } from "@/lib/mappers";
+import ErrorPanel from "@/components/ui/ErrorPanel";
 import { Users, Phone } from "lucide-react";
 import { StatsCard } from "@/components/ui";
 
@@ -50,22 +51,30 @@ export default function MyTeam() {
     {},
   );
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const fetchTeam = async () => {
       try {
         setLoading(true);
+        setError(null);
 
-        // Fetch subordinates and all team calls in parallel
-        const [subordinatesRes, callsRes] = await Promise.all([
-          usersApi.getSubordinates(),
-          callsApi.getMyCalls(),
+        const [subordinates, rawCalls]: [any[], any[]] = await Promise.all([
+          usersApi.listSubordinates(),
+          callsApi.listVisibleCalls(),
         ]);
 
-        const subordinates: any[] = subordinatesRes.data || [];
-        const allCalls: CallItem[] = callsRes.data || [];
+        const allCalls: CallItem[] = rawCalls.map((c: any) => ({
+          id: c.id,
+          agent: c.agent_id,
+          agent_name: c.agent_name ?? "",
+          call_date: c.created_at,
+          duration: c.duration_sec ?? null,
+          behavioral_score: c.score ?? c.behavioral_score ?? null,
+          created_at: c.created_at,
+        }));
 
-        // Group calls by agent id
         const callsByAgent: Record<number, CallItem[]> = {};
         for (const call of allCalls) {
           if (!callsByAgent[call.agent]) callsByAgent[call.agent] = [];
@@ -73,15 +82,8 @@ export default function MyTeam() {
         }
         setTeamCallsMap(callsByAgent);
 
-        // Fetch latest reports for each agent in parallel
-        const reportResults = await Promise.all(
-          subordinates.map((user: any) =>
-            reportsApi.getAgentReports(user.id).catch(() => ({ data: [] })),
-          ),
-        );
-
         const mapped: TeamMember[] = subordinates.map(
-          (user: any, index: number) => {
+          (user: any) => {
             const agentCalls = callsByAgent[user.id] || [];
             const totalCalls = agentCalls.length;
 
@@ -110,13 +112,8 @@ export default function MyTeam() {
                   )
                 : 0;
 
-            // Use reports for trend and performance history
-            // Note: average_behavioral_score is stored as 0-1 fraction, multiply by 100
-            const rawReportData = reportResults[index]?.data;
-            const reports: any[] = Array.isArray(rawReportData)
-              ? rawReportData
-              : rawReportData?.reports || [];
-            const latestReport = reports[0];
+            const reports: any[] = [];
+            const latestReport: any = undefined;
 
             // ── Trend: compute from calls' behavioral_score if available ──
             let trend: "up" | "down" | "stable" = "stable";
@@ -197,8 +194,8 @@ export default function MyTeam() {
                 user.username,
               email: user.email || "",
               phone: user.phone || "",
-              joinDate: user.date_joined
-                ? new Date(user.date_joined).toLocaleDateString("en-US", {
+              joinDate: user.created_at
+                ? new Date(user.created_at).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
@@ -216,29 +213,14 @@ export default function MyTeam() {
 
         setTeamMembers(mapped);
       } catch (error) {
-        console.error("Failed to fetch team:", error);
-        const demoCallsByAgent: Record<number, CallItem[]> = {};
-        for (const call of DEMO_CALLS) {
-          if (!demoCallsByAgent[call.agent_id]) demoCallsByAgent[call.agent_id] = [];
-          demoCallsByAgent[call.agent_id].push({
-            id: call.id,
-            agent: call.agent_id,
-            agent_name: call.agent_name,
-            call_date: call.call_date,
-            duration: call.duration,
-            behavioral_score: call.behavioral_score,
-            created_at: call.call_date,
-          });
-        }
-        setTeamCallsMap(demoCallsByAgent);
-        setTeamMembers(DEMO_TEAM_MEMBERS);
+        setError(errorMessage(error));
       } finally {
         setLoading(false);
       }
     };
 
     fetchTeam();
-  }, []);
+  }, [reloadKey]);
 
   const handleMemberClick = (member: TeamMember) => {
     setSelectedMember(member);
@@ -262,6 +244,10 @@ export default function MyTeam() {
         </div>
       </div>
     );
+  }
+
+  if (error) {
+    return <ErrorPanel message={error} onRetry={() => setReloadKey((k) => k + 1)} />;
   }
 
   return (

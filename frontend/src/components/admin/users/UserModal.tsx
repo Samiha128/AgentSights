@@ -51,8 +51,8 @@ export default function UserModal({
         last_name: user.last_name || "",
         phone: user.phone || "",
         role: user.role || "agent",
-        company: user.company || "",
-        reporting_to: user.reporting_to || "",
+        company: user.company ? String(user.company) : "",
+        reporting_to: user.reporting_to ? String(user.reporting_to) : "",
         is_active: user.is_active ?? true,
       });
     }

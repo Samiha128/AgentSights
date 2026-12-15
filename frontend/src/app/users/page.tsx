@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   UsersHeader,
   UsersStats,
@@ -9,7 +9,8 @@ import {
   UserModal,
 } from "@/components/admin/users";
 import { usersApi } from "@/lib/api";
-import { DEMO_COMPANIES, DEMO_USERS } from "@/lib/demoData";
+import { errorMessage } from "@/lib/mappers";
+import ErrorPanel from "@/components/ui/ErrorPanel";
 import { useAuthStore } from "@/store/authStore";
 import { useToast, ConfirmDialog } from "@/components/ui";
 
@@ -22,8 +23,7 @@ export default function UsersPage() {
   const [showModal, setShowModal] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
-  const isDemoRef = useRef(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [savingUser, setSavingUser] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<{
     open: boolean;
@@ -33,21 +33,16 @@ export default function UsersPage() {
     userId: null,
   });
 
-  // Fetch users from backend; fall back to demo data when it is unreachable.
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const response = await usersApi.getAllUsers(
         filterRole === "all" ? undefined : filterRole,
       );
       setUsers(response.data || []);
-      isDemoRef.current = false;
-      setIsDemo(false);
     } catch (error) {
-      console.error("Failed to fetch users:", error);
-      isDemoRef.current = true;
-      setIsDemo(true);
-      setUsers((prev) => (prev.length > 0 ? prev : DEMO_USERS));
+      setLoadError(errorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -95,97 +90,54 @@ export default function UsersPage() {
     setConfirmDelete({ open: false, userId: null });
     if (!id) return;
 
-    if (isDemoRef.current) {
-      setUsers((prev) => prev.filter((user) => user.id !== id));
-      toast.success("User deleted successfully (demo)");
-      return;
-    }
-
     try {
       await usersApi.deleteUser(id);
-      toast.success("User deleted successfully");
+      toast.success("User deactivated");
       await fetchUsers();
     } catch (error) {
       console.error("Failed to delete user:", error);
-      toast.error("Failed to delete user");
+      toast.error(errorMessage(error));
     }
   };
 
   const handleSaveUser = async (userData: any) => {
-    if (isDemoRef.current) {
-      const companyName =
-        DEMO_COMPANIES.find(
-          (company) => company.id.toString() === String(userData.company),
-        )?.name || "";
-      const manager = DEMO_USERS.find(
-        (candidate) =>
-          candidate.id.toString() === String(userData.reporting_to),
-      );
-
-      if (selectedUser) {
-        setUsers((prev) =>
-          prev.map((user) =>
-            user.id === selectedUser.id
-              ? {
-                  ...user,
-                  ...userData,
-                  company: companyName || user.company,
-                  reporting_to: manager
-                    ? `${manager.first_name} ${manager.last_name}`
-                    : user.reporting_to,
-                }
-              : user,
-          ),
-        );
-      } else {
-        const firstName = userData.first_name || "New";
-        const lastName = userData.last_name || "User";
-        setUsers((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            username: userData.username,
-            email: userData.email,
-            first_name: firstName,
-            last_name: lastName,
-            phone: userData.phone || "",
-            role: userData.role,
-            company: companyName || "Unassigned",
-            reporting_to: manager
-              ? `${manager.first_name} ${manager.last_name}`
-              : undefined,
-            is_active: userData.is_active,
-            created_at: new Date().toISOString(),
-          },
-        ]);
-      }
-      setShowModal(false);
-      toast.success(
-        selectedUser
-          ? "User updated successfully (demo)"
-          : "User created successfully (demo)",
-      );
-      return;
-    }
-
     setSavingUser(true);
     try {
-      const processedData = {
-        ...userData,
-        company: userData.company ? parseInt(userData.company) : null,
-        reporting_to: userData.reporting_to
-          ? parseInt(userData.reporting_to)
-          : null,
-      };
+      const company = userData.company ? parseInt(userData.company) : null;
+      const reporting_to = userData.reporting_to
+        ? parseInt(userData.reporting_to)
+        : null;
 
       if (selectedUser) {
-        await usersApi.updateUser(selectedUser.id, processedData);
-      } else if (userData.role === "agent") {
-        await usersApi.createAgent(processedData);
-      } else if (userData.role === "head_of_department") {
-        await usersApi.createHead(processedData);
+        // The API only accepts these fields on update (username and password cannot be changed here).
+        await usersApi.updateUser(selectedUser.id, {
+          email: userData.email,
+          first_name: userData.first_name,
+          last_name: userData.last_name,
+          phone: userData.phone,
+          company,
+          role: userData.role,
+          reporting_to: userData.role === "agent" ? reporting_to : null,
+          is_active: userData.is_active,
+        });
       } else {
-        throw new Error("Cannot create admin users from this interface");
+        const payload = {
+          username: userData.username,
+          email: userData.email,
+          password: userData.password,
+          first_name: userData.first_name,
+          last_name: userData.last_name,
+          phone: userData.phone,
+          company,
+          reporting_to,
+        };
+        if (userData.role === "agent") {
+          await usersApi.createAgent(payload);
+        } else if (userData.role === "head_of_department") {
+          await usersApi.createHead({ ...payload, reporting_to: null });
+        } else {
+          throw new Error("Admin users are created with createsuperuser, not from this page.");
+        }
       }
       setShowModal(false);
       toast.success(
@@ -195,12 +147,15 @@ export default function UsersPage() {
       );
       await fetchUsers();
     } catch (error) {
-      console.error("Failed to save user:", error);
-      toast.error("Failed to save user");
+      toast.error(errorMessage(error, "Failed to save user"));
     } finally {
       setSavingUser(false);
     }
   };
+
+  if (loadError) {
+    return <ErrorPanel message={loadError} onRetry={fetchUsers} />;
+  }
 
   const stats = {
     total: users.length,
@@ -229,7 +184,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <UsersHeader onAddUser={handleAddUser} isDemo={isDemo} />
+      <UsersHeader onAddUser={handleAddUser} />
 
       <UsersStats
         total={stats.total}
@@ -264,9 +219,9 @@ export default function UsersPage() {
 
       <ConfirmDialog
         open={confirmDelete.open}
-        title="Delete User"
-        message="This action cannot be undone. The user will be permanently removed from the system."
-        confirmLabel="Delete User"
+        title="Deactivate User"
+        message="The user will be deactivated and can no longer sign in. Their calls and history are kept."
+        confirmLabel="Deactivate User"
         variant="danger"
         onConfirm={executeDeleteUser}
         onClose={() => setConfirmDelete({ open: false, userId: null })}

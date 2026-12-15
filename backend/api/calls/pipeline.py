@@ -56,8 +56,12 @@ def _stub(duration_sec: int) -> dict:
 def _public_error(exc: Exception) -> str:
     """رسالة آمنة تُخزَّن وتُعرض. الاستثناء الكامل يذهب إلى السجل فقط (قد يحوي مسارات أو أسرارًا)."""
     from ai.diarization import DiarizationUnavailable
+    from ai.llm_analysis import AnalysisError
+    from ai.llm_client import LLMError
 
-    return str(exc) if isinstance(exc, DiarizationUnavailable) else "Stage failed unexpectedly."
+    # These messages are written to never contain secrets or transcript text, so they are safe to show.
+    safe = (DiarizationUnavailable, AnalysisError, LLMError)
+    return str(exc) if isinstance(exc, safe) else "Stage failed unexpectedly."
 
 
 def analyze(path: str, duration_sec: int) -> dict:
@@ -68,7 +72,7 @@ def analyze(path: str, duration_sec: int) -> dict:
     if settings.ANALYSIS_BACKEND == "stub":
         return _stub(duration_sec)
 
-    from ai import behavior, behavior_summary, diarization, sentiment, transcription
+    from ai import behavior, behavior_summary, diarization, llm_analysis, scoring, sentiment, transcription
     from ai.contract import Turn
 
     stages: dict[str, dict] = {}
@@ -119,6 +123,25 @@ def analyze(path: str, duration_sec: int) -> dict:
         out = timed("sentiment", lambda: sentiment.analyze_sentiment(turns))
         sentiment_stage = {**stages["sentiment"], **(out or {})}
     stages["sentiment"] = sentiment_stage
+
+    # 5) LLM analysis (summary, intent, resolution, rubric with evidence, coaching). Optional like the others:
+    # no key = skipped, provider down = failed, and the call keeps everything computed above.
+    llm_stage = {"status": "skipped", "reason": "speaker roles unavailable"}
+    if {t.role for t in turns} >= {"agent", "customer"}:
+        if llm_analysis.is_configured():
+            out = timed("llm", lambda: llm_analysis.analyze_cached(turns))
+            llm_stage = {**stages["llm"], **(out or {})}
+        else:
+            llm_stage = {"status": "skipped", "reason": "LLM_API_KEY is not set"}
+    stages["llm"] = llm_stage
+
+    # 6) Dashboard numbers (quality score, skills, estimated CSAT): pure formulas over the stages above, no AI.
+    # Works with whatever is available (e.g. no LLM -> quality = behavioural score only) and says what it used.
+    if stages["behavioral"].get("status") == "ok" or stages["sentiment"].get("status") == "ok":
+        out = timed("scoring", lambda: scoring.score_call(stages))
+        stages["scoring"] = {**stages["scoring"], **(out or {})}
+    else:
+        stages["scoring"] = {"status": "skipped", "reason": "no behavioral or sentiment result"}
 
     return {
         "schema_version": SCHEMA_VERSION,

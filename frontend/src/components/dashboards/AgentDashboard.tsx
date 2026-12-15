@@ -1,81 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Phone, FileText, Clock, Upload, Sparkles } from "lucide-react";
-import { PageHeader, StatsCard, Badge, ActionCard } from "@/components/ui";
-import { callsApi, reportsApi } from "@/lib/api";
+import { Phone, FileText, Clock, Upload } from "lucide-react";
+import { PageHeader, StatsCard, ActionCard } from "@/components/ui";
+import ErrorPanel from "@/components/ui/ErrorPanel";
+import { callsApi, countOf } from "@/lib/api";
+import { formatDuration } from "@/lib/mappers";
+import { useApi } from "@/lib/useApi";
 import { useAuthStore } from "@/store/authStore";
-
-interface DashboardStats {
-  totalCalls: number;
-  avgDuration: number;
-  totalReports: number;
-}
-
-// Demo-only fallback shown when the API is unreachable. Never replaces live data.
-const DEMO_STATS: DashboardStats = {
-  totalCalls: 128,
-  avgDuration: 342,
-  totalReports: 12,
-};
 
 export default function AgentDashboard() {
   const { user } = useAuthStore();
-  const [stats, setStats] = useState<DashboardStats>({
-    totalCalls: 0,
-    avgDuration: 0,
-    totalReports: 0,
+  // Numbers come from the server: one small query each, not "download every call and count".
+  const { data: stats, loading, error, reload } = useApi(async () => {
+    const [calls, totalReports] = await Promise.all([callsApi.getStats(), countOf("/reports/my-reports/")]);
+    return { totalCalls: calls.total_calls, avgDuration: calls.avg_duration, totalReports };
   });
-  const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [callsRes, reportsRes] = await Promise.all([
-          callsApi.getMyCalls(),
-          reportsApi.getMyReports(),
-        ]);
-
-        const calls = callsRes.data || [];
-        const rawReports = reportsRes.data;
-        const reports = Array.isArray(rawReports)
-          ? rawReports
-          : rawReports?.reports || [];
-
-        const totalCalls = calls.length;
-        const totalDuration = calls.reduce(
-          (sum: number, c: any) => sum + (c.duration || 0),
-          0,
-        );
-        const avgDuration =
-          totalCalls > 0 ? Math.round(totalDuration / totalCalls) : 0;
-
-        setStats({
-          totalCalls,
-          avgDuration,
-          totalReports: reports.length,
-        });
-      } catch (error) {
-        console.error("Failed to fetch dashboard data:", error);
-        setIsDemo(true);
-        setStats(DEMO_STATS);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  if (loading) {
+  if (loading || !stats) {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
         <div className="h-9 w-72 animate-pulse rounded-lg bg-white/[0.05]" />
@@ -99,8 +40,9 @@ export default function AgentDashboard() {
     );
   }
 
-  const isEmpty =
-    !isDemo && stats.totalCalls === 0 && stats.totalReports === 0;
+  if (error) return <ErrorPanel message={error} onRetry={reload} />;
+
+  const isEmpty = stats !== null && stats.totalCalls === 0 && stats.totalReports === 0;
 
   return (
     <div className="space-y-6">
@@ -108,13 +50,6 @@ export default function AgentDashboard() {
         title={`Welcome back, ${user?.first_name || user?.username || "Agent"}!`}
         subtitle="Here's your performance overview"
         eyebrow="Agent workspace"
-        action={
-          isDemo ? (
-            <Badge variant="warning">
-              <Sparkles className="h-3 w-3" /> Demo data
-            </Badge>
-          ) : undefined
-        }
       />
 
       {/* Stats */}
@@ -122,19 +57,19 @@ export default function AgentDashboard() {
         <StatsCard
           icon={Phone}
           label="Total Calls"
-          value={stats.totalCalls}
+          value={stats!.totalCalls}
           accent="violet"
         />
         <StatsCard
           icon={Clock}
           label="Avg Duration"
-          value={formatDuration(stats.avgDuration)}
+          value={formatDuration(stats!.avgDuration)}
           accent="blue"
         />
         <StatsCard
           icon={FileText}
           label="Total Reports"
-          value={stats.totalReports}
+          value={stats!.totalReports}
           accent="cyan"
         />
       </div>

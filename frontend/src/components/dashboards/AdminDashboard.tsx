@@ -1,85 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  Building2,
-  Users,
-  Phone,
-  UserCheck,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
-import { PageHeader, StatsCard, Badge, ActionCard } from "@/components/ui";
-import { usersApi, companiesApi, callsApi } from "@/lib/api";
-
-interface SystemStats {
-  totalCompanies: number;
-  totalUsers: number;
-  totalAgents: number;
-  totalHeads: number;
-  totalCalls: number;
-}
-
-// Demo-only fallback shown when the API is unreachable. Never replaces live data.
-const DEMO_STATS: SystemStats = {
-  totalCompanies: 6,
-  totalUsers: 84,
-  totalAgents: 61,
-  totalHeads: 9,
-  totalCalls: 2847,
-};
+import { Building2, Users, Phone, UserCheck, ShieldCheck } from "lucide-react";
+import { PageHeader, StatsCard, ActionCard } from "@/components/ui";
+import ErrorPanel from "@/components/ui/ErrorPanel";
+import { callsApi, countOf } from "@/lib/api";
+import { useApi } from "@/lib/useApi";
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<SystemStats>({
-    totalCompanies: 0,
-    totalUsers: 0,
-    totalAgents: 0,
-    totalHeads: 0,
-    totalCalls: 0,
+  const { data: stats, loading, error, reload } = useApi(async () => {
+    const [calls, totalUsers, totalAgents, totalHeads, totalCompanies] = await Promise.all([
+      callsApi.getStats(),
+      countOf("/users/all/"),
+      countOf("/users/all/", { role: "agent" }),
+      countOf("/users/all/", { role: "head_of_department" }),
+      countOf("/companies/all/"),
+    ]);
+    return { totalCompanies, totalUsers, totalAgents, totalHeads, totalCalls: calls.total_calls };
   });
-  const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true);
-
-        const [companiesRes, usersRes, callsRes] = await Promise.all([
-          companiesApi.getAllCompanies(),
-          usersApi.getAllUsers(),
-          callsApi.getMyCalls(),
-        ]);
-
-        const companies = companiesRes.data;
-        const users = usersRes.data;
-        const calls = callsRes.data;
-
-        const agents = users.filter((u: any) => u.role === "agent").length;
-        const heads = users.filter(
-          (u: any) => u.role === "head_of_department",
-        ).length;
-
-        setStats({
-          totalCompanies: Array.isArray(companies) ? companies.length : 0,
-          totalUsers: Array.isArray(users) ? users.length : 0,
-          totalAgents: agents,
-          totalHeads: heads,
-          totalCalls: Array.isArray(calls) ? calls.length : 0,
-        });
-      } catch (error) {
-        console.error("Failed to fetch stats:", error);
-        setIsDemo(true);
-        setStats(DEMO_STATS);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchStats();
-  }, []);
-
-  if (loading) {
+  if (loading || !stats) {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
         <div className="h-9 w-72 animate-pulse rounded-lg bg-white/[0.05]" />
@@ -103,8 +42,9 @@ export default function AdminDashboard() {
     );
   }
 
-  const isEmpty =
-    !isDemo && stats.totalCompanies === 0 && stats.totalUsers === 0;
+  if (error) return <ErrorPanel message={error} onRetry={reload} />;
+
+  const isEmpty = stats !== null && stats.totalUsers <= 1 && stats.totalCalls === 0;
 
   return (
     <div className="space-y-6">
@@ -112,13 +52,6 @@ export default function AdminDashboard() {
         title="System Overview"
         subtitle="Manage companies, users, and system-wide analytics"
         eyebrow="Administration"
-        action={
-          isDemo ? (
-            <Badge variant="warning">
-              <Sparkles className="h-3 w-3" /> Demo data
-            </Badge>
-          ) : undefined
-        }
       />
 
       {/* Stats Cards */}
@@ -126,31 +59,31 @@ export default function AdminDashboard() {
         <StatsCard
           icon={Building2}
           label="Companies"
-          value={stats.totalCompanies}
+          value={stats!.totalCompanies ?? "—"}
           accent="violet"
         />
         <StatsCard
           icon={Users}
           label="Total Users"
-          value={stats.totalUsers}
+          value={stats!.totalUsers}
           accent="blue"
         />
         <StatsCard
           icon={UserCheck}
           label="Agents"
-          value={stats.totalAgents}
+          value={stats!.totalAgents}
           accent="cyan"
         />
         <StatsCard
           icon={ShieldCheck}
           label="Heads"
-          value={stats.totalHeads}
+          value={stats!.totalHeads}
           accent="emerald"
         />
         <StatsCard
           icon={Phone}
           label="Total Calls"
-          value={stats.totalCalls}
+          value={stats!.totalCalls}
           accent="amber"
         />
       </div>

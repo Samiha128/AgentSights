@@ -15,8 +15,8 @@ interface User {
   first_name: string;
   last_name: string;
   role: "admin" | "head_of_department" | "agent";
-  company: string;
-  reporting_to?: string;
+  company_name?: string | null;
+  reporting_to_name?: string | null;
   is_active: boolean;
   created_at: string;
 }
@@ -146,15 +146,15 @@ export default function UsersTable({
                     <p className="mb-1 text-xs text-slate-500">Company</p>
                     <p className="flex items-center gap-1 text-sm text-slate-200">
                       <Building2 className="h-4 w-4 text-[#a5b4fc]" />
-                      <span className="truncate">{user.company}</span>
+                      <span className="truncate">{user.company_name || "Unassigned"}</span>
                     </p>
                   </div>
-                  {user.reporting_to && (
+                  {user.reporting_to_name && (
                     <div>
                       <p className="mb-1 text-xs text-slate-500">Reports To</p>
                       <p className="flex items-center gap-1 text-sm text-slate-200">
                         <UserCheck className="h-4 w-4 text-slate-500" />
-                        <span className="truncate">{user.reporting_to}</span>
+                        <span className="truncate">{user.reporting_to_name}</span>
                       </p>
                     </div>
                   )}

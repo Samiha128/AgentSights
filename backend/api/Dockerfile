@@ -16,8 +16,10 @@ COPY . .
 
 # لا نشغّل العملية بصلاحيات root.
 # /models: ذاكرة النماذج المؤقتة (HuggingFace). مجلد بملكية app كي يرث الـ volume المسمّى الصلاحيات الصحيحة.
+# /celerybeat: where Celery Beat keeps its schedule file. /app belongs to root (COPY above), so the non-root user
+# cannot create files there; this folder belongs to `app`, and a named volume mounted on it inherits that ownership.
 ENV HF_HOME=/models
-RUN useradd --create-home app && mkdir -p /app/media /models && chown -R app:app /app/media /models
+RUN useradd --create-home app && mkdir -p /app/media /models /celerybeat && chown -R app:app /app/media /models /celerybeat
 USER app
 
 EXPOSE 8000

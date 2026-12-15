@@ -1,0 +1,702 @@
+diff --git a/backend/api/.env.example b/backend/api/.env.example
+index 0eea955..653d43f 100644
+--- a/backend/api/.env.example
++++ b/backend/api/.env.example
+@@ -13,3 +13,6 @@ SECRET_KEY=change-me
+ 
+ # فصل المتحدثين (pyannote): توكن HuggingFace يقبل شروط speaker-diarization-3.1 وsegmentation-3.0. سرّ: لا يُرفع إلى Git.
+ # HF_TOKEN=
++
++# Model dyal sentiment (HuggingFace). Kaytnzzl mra wa7da l /models. Mmkn tbdlo bla ma tms code.
++# SENTIMENT_MODEL=cardiffnlp/twitter-roberta-base-sentiment-latest
+diff --git a/backend/api/calls/pipeline.py b/backend/api/calls/pipeline.py
+index 6496ebf..6a9da31 100644
+--- a/backend/api/calls/pipeline.py
++++ b/backend/api/calls/pipeline.py
+@@ -68,7 +68,7 @@ def analyze(path: str, duration_sec: int) -> dict:
+     if settings.ANALYSIS_BACKEND == "stub":
+         return _stub(duration_sec)
+ 
+-    from ai import behavior, behavior_summary, diarization, transcription
++    from ai import behavior, behavior_summary, diarization, sentiment, transcription
+     from ai.contract import Turn
+ 
+     stages: dict[str, dict] = {}
+@@ -113,6 +113,13 @@ def analyze(path: str, duration_sec: int) -> dict:
+         behavioral = {**stages["behavioral"], **(out or {})}
+     stages["behavioral"] = behavioral
+ 
++    # 4) Sentiment dyal customer: nafs l qa3ida, katkhtaj turns b adwar m3roufa, w ila fchlat ma katw93ch l call.
++    sentiment_stage = {"status": "skipped", "reason": "speaker roles unavailable"}
++    if any(t.role == "customer" for t in turns):
++        out = timed("sentiment", lambda: sentiment.analyze_sentiment(turns))
++        sentiment_stage = {**stages["sentiment"], **(out or {})}
++    stages["sentiment"] = sentiment_stage
++
+     return {
+         "schema_version": SCHEMA_VERSION,
+         "transcript": {
+diff --git a/backend/api/calls/tasks.py b/backend/api/calls/tasks.py
+index 2d02b0e..489d1c5 100644
+--- a/backend/api/calls/tasks.py
++++ b/backend/api/calls/tasks.py
+@@ -140,7 +140,7 @@ def preload_models(**_):
+     """
+     if os.getenv("PRELOAD_MODELS") != "1" or settings.ANALYSIS_BACKEND != "full":
+         return
+-    from ai import diarization, transcription
++    from ai import diarization, sentiment, transcription
+ 
+     transcription._load(transcription.DEFAULT_MODEL)  # إلزامي: إن فشل يسقط العامل ويظهر العطل فورًا
+     log.info("Whisper model preloaded")
+@@ -150,3 +150,8 @@ def preload_models(**_):
+     except Exception:
+         # اختياري: يعمل العامل بنتائج جزئية. نسجل بوضوح بدل أن يختفي العطل داخل نتائج المكالمات وحدها.
+         log.exception("Diarization could NOT be preloaded; calls will complete without speaker roles")
++    try:
++        sentiment._load()
++        log.info("Sentiment model preloaded")
++    except Exception:
++        log.exception("Sentiment model could NOT be preloaded; calls will complete without sentiment")
+diff --git a/backend/api/calls/tests_pipeline.py b/backend/api/calls/tests_pipeline.py
+index 26f6340..e9d7ade 100644
+--- a/backend/api/calls/tests_pipeline.py
++++ b/backend/api/calls/tests_pipeline.py
+@@ -36,10 +36,16 @@ def fake_transcript():
+ SEGS = [SpeakerSegment(0.0, 5.0, "SPEAKER_00"), SpeakerSegment(6.0, 9.0, "SPEAKER_01")]
+ 
+ 
++def fake_classifier(texts):
++    """Model mzyf: "cancel" = negative. Tests ma kat7mlch model l7a9i9i (500MB + torch)."""
++    return [{"label": "negative" if "cancel" in t.lower() else "neutral", "score": 0.9} for t in texts]
++
++
+ @override_settings(ANALYSIS_BACKEND="full")
+ class PipelineStageTests(TestCase):
+     def run_pipeline(self, transcript=None, diarize=None):
+         with mock.patch("ai.transcription.transcribe", return_value=transcript or fake_transcript()) as t, \
++             mock.patch("ai.sentiment._load", return_value=fake_classifier), \
+              mock.patch("ai.diarization.diarize", **({"return_value": SEGS} if diarize is None else diarize)) as d:
+             return pipeline.analyze("x.wav", 12), t, d
+ 
+@@ -47,14 +53,14 @@ class PipelineStageTests(TestCase):
+         res, _, _ = self.run_pipeline()
+         self.assertEqual(res["schema_version"], 1)
+         self.assertEqual({k: v["status"] for k, v in res["stages"].items()},
+-                         {"transcription": "ok", "diarization": "ok", "behavioral": "ok"})
++                         {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok"})
+         self.assertEqual([t["role"] for t in res["transcript"]["turns"]], ["agent", "customer"])
+         self.assertIn("behavioral_score", res["stages"]["behavioral"]["analysis"])
+         self.assertIn("key_issues", res["stages"]["behavioral"]["summary"])
+ 
+     def test_every_stage_records_its_duration(self):
+         res, _, _ = self.run_pipeline()
+-        for name in ("transcription", "diarization", "behavioral"):
++        for name in ("transcription", "diarization", "behavioral", "sentiment"):
+             self.assertIsInstance(res["stages"][name]["ms"], int)
+ 
+     def test_diarization_unavailable_keeps_the_transcript(self):
+@@ -78,6 +84,25 @@ class PipelineStageTests(TestCase):
+         self.assertEqual(res["stages"]["diarization"]["status"], "ok")
+         self.assertEqual(len(res["transcript"]["turns"]), 2)
+ 
++    def test_sentiment_result_is_in_the_stage(self):
++        res, _, _ = self.run_pipeline()
++        stage = res["stages"]["sentiment"]
++        self.assertEqual([t["label"] for t in stage["turns"]], ["neutral", "negative"])
++        self.assertEqual(stage["summary"]["overall"], "negative")
++
++    def test_sentiment_failure_is_isolated(self):
++        """Model tay7 (ma t7mlch...) = call kamla b transcript w behavioral, w stage kayban failed."""
++        with mock.patch("ai.sentiment.analyze_sentiment", side_effect=RuntimeError("C:\\secret\\model")):
++            res, _, _ = self.run_pipeline()
++        self.assertEqual(res["stages"]["sentiment"]["status"], "failed")
++        self.assertEqual(res["stages"]["sentiment"]["error"], "Stage failed unexpectedly.")
++        self.assertEqual(res["stages"]["behavioral"]["status"], "ok")
++        self.assertNotIn("secret", str(res))
++
++    def test_sentiment_skipped_without_roles(self):
++        res, _, _ = self.run_pipeline(diarize={"side_effect": DiarizationUnavailable("HF_TOKEN is not set.")})
++        self.assertEqual(res["stages"]["sentiment"]["status"], "skipped")
++
+     def test_silent_audio_skips_later_stages_without_error(self):
+         empty = Transcript("en", 5.0, "fake", [])
+         res, _, d = self.run_pipeline(transcript=empty)
+@@ -156,7 +181,7 @@ class RealEndToEndTests(TestCase):
+     def test_angry_call_end_to_end(self):
+         call = self.run_sample("cancel_angry")
+         stages = call.results["stages"]
+-        self.assertEqual({k: v["status"] for k, v in stages.items()}, {"transcription": "ok", "diarization": "ok", "behavioral": "ok"})
++        self.assertEqual({k: v["status"] for k, v in stages.items()}, {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok"})
+         intr = stages["behavioral"]["analysis"]["interruption_analysis"]
+         self.assertEqual((intr["customer_interruptions"], intr["agent_interruptions"]), (2, 0))
+         roles = [t["role"] for t in call.results["transcript"]["turns"]]
+diff --git a/backend/api/requirements-ai.txt b/backend/api/requirements-ai.txt
+index 89ea439..f83b1a9 100644
+--- a/backend/api/requirements-ai.txt
++++ b/backend/api/requirements-ai.txt
+@@ -19,3 +19,6 @@ speechbrain>=1.0,<1.1
+ pytorch-metric-learning>=2.5,<3
+ # huggingface_hub 1.x+ حذف use_auth_token الذي يستعمله pyannote 3.x.
+ huggingface_hub>=0.24,<1.0
++
++# ── Sentiment (ai/sentiment.py): model HuggingFace 3la CPU. torch kayt-installa b Dockerfile, machi hna.
++transformers>=4.40,<5
+diff --git a/backend/api/samples/billing_resolved.truth.json b/backend/api/samples/billing_resolved.truth.json
+index 9dc27b2..7ed6eef 100644
+--- a/backend/api/samples/billing_resolved.truth.json
++++ b/backend/api/samples/billing_resolved.truth.json
+@@ -15,7 +15,8 @@
+       "speaker": "customer",
+       "start": 7.43,
+       "end": 11.53,
+-      "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed."
++      "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed.",
++      "sentiment": "negative"
+     },
+     {
+       "speaker": "agent",
+@@ -27,7 +28,8 @@
+       "speaker": "customer",
+       "start": 20.69,
+       "end": 23.17,
+-      "text": "Thank you. The charges were both on the third of the month."
++      "text": "Thank you. The charges were both on the third of the month.",
++      "sentiment": "neutral"
+     },
+     {
+       "speaker": "agent",
+@@ -39,7 +41,8 @@
+       "speaker": "customer",
+       "start": 32.81,
+       "end": 34.6,
+-      "text": "Great. How long will the refund take?"
++      "text": "Great. How long will the refund take?",
++      "sentiment": "neutral"
+     },
+     {
+       "speaker": "agent",
+@@ -51,7 +54,8 @@
+       "speaker": "customer",
+       "start": 43.09,
+       "end": 45.02,
+-      "text": "That is perfect. Thank you so much for your help."
++      "text": "That is perfect. Thank you so much for your help.",
++      "sentiment": "positive"
+     },
+     {
+       "speaker": "agent",
+@@ -63,7 +67,8 @@
+       "speaker": "customer",
+       "start": 50.68,
+       "end": 52.39,
+-      "text": "No, that is all. Have a great day."
++      "text": "No, that is all. Have a great day.",
++      "sentiment": "positive"
+     },
+     {
+       "speaker": "agent",
+diff --git a/backend/api/samples/cancel_angry.truth.json b/backend/api/samples/cancel_angry.truth.json
+index 3470582..5f5600e 100644
+--- a/backend/api/samples/cancel_angry.truth.json
++++ b/backend/api/samples/cancel_angry.truth.json
+@@ -15,7 +15,8 @@
+       "speaker": "customer",
+       "start": 3.78,
+       "end": 10.35,
+-      "text": "I want to cancel my service right now. This is the third time my internet has been down this week."
++      "text": "I want to cancel my service right now. This is the third time my internet has been down this week.",
++      "sentiment": "negative"
+     },
+     {
+       "speaker": "agent",
+@@ -28,7 +29,8 @@
+       "start": 14.0,
+       "end": 21.59,
+       "text": "That is ridiculous. I do not care what your records say. I am paying for a service that does not work.",
+-      "overlaps_previous": true
++      "overlaps_previous": true,
++      "sentiment": "negative"
+     },
+     {
+       "speaker": "agent",
+@@ -41,7 +43,8 @@
+       "start": 24.4,
+       "end": 32.22,
+       "text": "I do not want a discount. I want my internet to work. Nobody has helped me and I am done with this company.",
+-      "overlaps_previous": true
++      "overlaps_previous": true,
++      "sentiment": "negative"
+     },
+     {
+       "speaker": "agent",
+@@ -53,7 +56,8 @@
+       "speaker": "customer",
+       "start": 37.64,
+       "end": 41.27,
+-      "text": "Unbelievable. Cancel my account immediately."
++      "text": "Unbelievable. Cancel my account immediately.",
++      "sentiment": "negative"
+     },
+     {
+       "speaker": "agent",
+@@ -65,7 +69,8 @@
+       "speaker": "customer",
+       "start": 45.55,
+       "end": 46.94,
+-      "text": "Thanks for nothing."
++      "text": "Thanks for nothing.",
++      "sentiment": "negative"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/backend/api/samples/dialogues.json b/backend/api/samples/dialogues.json
+index 9ab505e..d951455 100644
+--- a/backend/api/samples/dialogues.json
++++ b/backend/api/samples/dialogues.json
+@@ -12,7 +12,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed."
++        "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed.",
++        "sentiment": "negative"
+       },
+       {
+         "speaker": "agent",
+@@ -20,7 +21,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Thank you. The charges were both on the third of the month."
++        "text": "Thank you. The charges were both on the third of the month.",
++        "sentiment": "neutral"
+       },
+       {
+         "speaker": "agent",
+@@ -28,7 +30,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Great. How long will the refund take?"
++        "text": "Great. How long will the refund take?",
++        "sentiment": "neutral"
+       },
+       {
+         "speaker": "agent",
+@@ -36,7 +39,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "That is perfect. Thank you so much for your help."
++        "text": "That is perfect. Thank you so much for your help.",
++        "sentiment": "positive"
+       },
+       {
+         "speaker": "agent",
+@@ -44,7 +48,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "No, that is all. Have a great day."
++        "text": "No, that is all. Have a great day.",
++        "sentiment": "positive"
+       },
+       {
+         "speaker": "agent",
+@@ -65,7 +70,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "I want to cancel my service right now. This is the third time my internet has been down this week."
++        "text": "I want to cancel my service right now. This is the third time my internet has been down this week.",
++        "sentiment": "negative"
+       },
+       {
+         "speaker": "agent",
+@@ -74,7 +80,8 @@
+       {
+         "speaker": "customer",
+         "text": "That is ridiculous. I do not care what your records say. I am paying for a service that does not work.",
+-        "overlap_sec": 0.7
++        "overlap_sec": 0.7,
++        "sentiment": "negative"
+       },
+       {
+         "speaker": "agent",
+@@ -83,7 +90,8 @@
+       {
+         "speaker": "customer",
+         "text": "I do not want a discount. I want my internet to work. Nobody has helped me and I am done with this company.",
+-        "overlap_sec": 0.7
++        "overlap_sec": 0.7,
++        "sentiment": "negative"
+       },
+       {
+         "speaker": "agent",
+@@ -91,7 +99,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Unbelievable. Cancel my account immediately."
++        "text": "Unbelievable. Cancel my account immediately.",
++        "sentiment": "negative"
+       },
+       {
+         "speaker": "agent",
+@@ -99,7 +108,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Thanks for nothing."
++        "text": "Thanks for nothing.",
++        "sentiment": "negative"
+       }
+     ]
+   },
+@@ -116,7 +126,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Hello. I would like to know the price of your premium plan."
++        "text": "Hello. I would like to know the price of your premium plan.",
++        "sentiment": "neutral"
+       },
+       {
+         "speaker": "agent",
+@@ -124,7 +135,8 @@
+       },
+       {
+         "speaker": "customer",
+-        "text": "Wonderful, that is exactly what I wanted to know. Thank you."
++        "text": "Wonderful, that is exactly what I wanted to know. Thank you.",
++        "sentiment": "positive"
+       },
+       {
+         "speaker": "agent",
+@@ -132,4 +144,4 @@
+       }
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/backend/api/samples/make_samples.py b/backend/api/samples/make_samples.py
+index 97de66e..7738965 100644
+--- a/backend/api/samples/make_samples.py
++++ b/backend/api/samples/make_samples.py
+@@ -45,7 +45,8 @@ for name, cfg in json.loads((HERE / "dialogues.json").read_text(encoding="utf-8"
+         start = (max(0.0, prev_end - line["overlap_sec"]) if line.get("overlap_sec") else t) if i else 0.0
+         placed.append((start, pcm))
+         turns.append({"speaker": line["speaker"], "start": round(start, 2), "end": round(start + dur, 2), "text": line["text"],
+-                      **({"overlaps_previous": True} if line.get("overlap_sec") else {})})
++                      **({"overlaps_previous": True} if line.get("overlap_sec") else {}),
++                      **({"sentiment": line["sentiment"]} if "sentiment" in line else {})})
+         prev_end = start + dur
+         t = prev_end + PAUSE
+     total = int((t + 0.3) * sr)
+diff --git a/backend/api/samples/quick_question.truth.json b/backend/api/samples/quick_question.truth.json
+index 258fb79..7bfcb91 100644
+--- a/backend/api/samples/quick_question.truth.json
++++ b/backend/api/samples/quick_question.truth.json
+@@ -15,7 +15,8 @@
+       "speaker": "customer",
+       "start": 4.43,
+       "end": 8.97,
+-      "text": "Hello. I would like to know the price of your premium plan."
++      "text": "Hello. I would like to know the price of your premium plan.",
++      "sentiment": "neutral"
+     },
+     {
+       "speaker": "agent",
+@@ -27,7 +28,8 @@
+       "speaker": "customer",
+       "start": 14.78,
+       "end": 19.53,
+-      "text": "Wonderful, that is exactly what I wanted to know. Thank you."
++      "text": "Wonderful, that is exactly what I wanted to know. Thank you.",
++      "sentiment": "positive"
+     },
+     {
+       "speaker": "agent",
+diff --git a/backend/api/ai/sentiment.py b/backend/api/ai/sentiment.py
+new file mode 100644
+index 0000000..8a5d5cc
+--- /dev/null
++++ b/backend/api/ai/sentiment.py
+@@ -0,0 +1,114 @@
++"""
++Sentiment dyal kol turn + résumé dyal call (trajectory).
++
++Had module 3la tlat tbaq9at, kol wa7da katkhtbar wa7dha:
++  1) _load()            -> kat7ml model mn HuggingFace (l partie tqila, lli ma kankhtbrouhach f tests)
++  2) classify_turns()   -> katakhod turns w classifier, w katrja3 label + score l kol turn
++  3) summarize()        -> 7sab sarf (bla AI): sentiment global + trajectory dyal customer
++
++L classifier howa ghir "callable": list[str] -> list[{"label", "score"}] (nafs format dyal HF pipeline).
++F tests kan3tiwh classifier mzyf (fake), w f prod kan3tiwh model l7a9i9i. Hadi smitha dependency injection.
++"""
++import os
++from functools import lru_cache
++from typing import Callable
++
++from .contract import Turn
++
++# Model 3-classes (negative/neutral/positive), sghir w kaydor 3la CPU. Mmkn nbdlouh mn .env bla ma nms code.
++DEFAULT_MODEL = os.getenv("SENTIMENT_MODEL", "cardiffnlp/twitter-roberta-base-sentiment-latest")
++
++LABELS = ("negative", "neutral", "positive")
++SIGN = {"negative": -1.0, "neutral": 0.0, "positive": 1.0}
++
++# ── Ta3tibat (qrarat business: tbdlo mn hna w machi mn wst l code) ──
++# Moyenne dyal customer l7ad hada = positive wla negative. Ta7t mno = neutral.
++OVERALL_THRESHOLD = 0.25
++# Far9 bin nss lwl w nss tani dyal customer l7ad hada = "improved" wla "worsened".
++TRAJECTORY_THRESHOLD = 0.3
++
++Classifier = Callable[[list[str]], list[dict]]
++
++
++@lru_cache(maxsize=1)
++def _load(model_name: str = DEFAULT_MODEL) -> Classifier:
++    """
++    T7mil l model tqil (thawani w ~500MB), donc kan7mlouh mra wa7da l kol process dyal worker w n3awdo nsta3mlouh,
++    b7al Whisper. Import tqil m'akhar: ma kan7mlouch transformers/torch ila ma b9inach 7tajin.
++    """
++    from transformers import pipeline
++
++    return pipeline("text-classification", model=model_name, device=-1, truncation=True, max_length=512)
++
++
++def classify_turns(turns: list[Turn], classifier: Classifier | None = None) -> list[dict]:
++    """
++    Kol turn kayakhod label + score (0..1 = chhal model m2akkd).
++    Kanb3tou ga3 les textes l model f appel wa7ed (batch): a-sra3 b bzzaf mn appel l kol jomla.
++    """
++    if not turns:
++        return []
++    classifier = classifier or _load()
++    predictions = classifier([t.text for t in turns])
++    out = []
++    for index, (turn, pred) in enumerate(zip(turns, predictions)):
++        label = str(pred["label"]).lower()
++        if label not in SIGN:  # model b label ma n3rfoh: 7sn mn nkhmmnou, nkhlliwha neutral w nbanouha
++            label = "neutral"
++        out.append({"index": index, "role": turn.role, "label": label, "score": round(float(pred["score"]), 3)})
++    return out
++
++
++def _value(item: dict) -> float:
++    """label + score -> raqm bin -1 w +1. "negative b 90%" = -0.9 ; "neutral" = 0 dima."""
++    return SIGN[item["label"]] * item["score"]
++
++
++def _label_from(mean: float) -> str:
++    if mean >= OVERALL_THRESHOLD:
++        return "positive"
++    if mean <= -OVERALL_THRESHOLD:
++        return "negative"
++    return "neutral"
++
++
++def summarize(per_turn: list[dict]) -> dict:
++    """
++    Résumé 3la customer bohdo (howa lli kan9ssdo b "chno kan chu3ouro"; agent kaygoul "I understand" b tari9a mhaniya).
++      overall    : positive/neutral/negative (moyenne dyal kol turns dyal customer)
++      trajectory : improved / stable / worsened  (nss lwl dyal mkalma vs nss tani)
++      unknown    : ila ma kayn ta customer turn
++    """
++    customer = [p for p in per_turn if p["role"] == "customer"]
++    if not customer:
++        return {"overall": "unknown", "score": 0.0, "trajectory": "unknown", "first_half": None, "second_half": None,
++                "negative_turns": 0, "customer_turns": 0}
++
++    values = [_value(p) for p in customer]
++    mean = sum(values) / len(values)
++
++    # Trajectory: kan9ssmo turns l 9ismin. Ila kan 3ndna turn wa7ed, ma 3ndna ma n9arno: "stable".
++    first = second = None
++    trajectory = "stable"
++    if len(values) >= 2:
++        mid = len(values) // 2
++        first = sum(values[:mid]) / mid
++        second = sum(values[mid:]) / (len(values) - mid)
++        delta = second - first
++        trajectory = "improved" if delta >= TRAJECTORY_THRESHOLD else "worsened" if delta <= -TRAJECTORY_THRESHOLD else "stable"
++
++    return {
++        "overall": _label_from(mean),
++        "score": round(mean, 3),
++        "trajectory": trajectory,
++        "first_half": None if first is None else round(first, 3),
++        "second_half": None if second is None else round(second, 3),
++        "negative_turns": sum(1 for p in customer if p["label"] == "negative"),
++        "customer_turns": len(customer),
++    }
++
++
++def analyze_sentiment(turns: list[Turn], classifier: Classifier | None = None) -> dict:
++    """L point d'entrée li kay3ayt 3lih pipeline: kol l7sab f 7ta tswira wa7da."""
++    per_turn = classify_turns(turns, classifier)
++    return {"turns": per_turn, "summary": summarize(per_turn)}
+diff --git a/backend/api/calls/tests_sentiment.py b/backend/api/calls/tests_sentiment.py
+new file mode 100644
+index 0000000..53f1893
+--- /dev/null
++++ b/backend/api/calls/tests_sentiment.py
+@@ -0,0 +1,111 @@
++import json
++from pathlib import Path
++
++from django.test import SimpleTestCase
++
++from ai import sentiment as S
++from ai.contract import Turn
++
++SAMPLES = Path(__file__).resolve().parent.parent / "samples"
++
++
++def T(role, text="hello"):
++    return Turn(speaker=role, role=role, start=0.0, end=1.0, text=text)
++
++
++def classifier_from(labels, score=0.9):
++    """Classifier mzyf: kayrje3 l labels l-lli 3tinah b tartib, bla model."""
++    return lambda texts: [{"label": lab, "score": score} for lab in labels[: len(texts)]]
++
++
++def per_turn(*labels, score=0.9):
++    """Customer turns jahzin l summarize()."""
++    return [{"index": i, "role": "customer", "label": lab, "score": score} for i, lab in enumerate(labels)]
++
++
++class ClassifyTurnsTests(SimpleTestCase):
++    def test_one_prediction_per_turn_in_order(self):
++        turns = [T("agent"), T("customer"), T("customer")]
++        out = S.classify_turns(turns, classifier_from(["neutral", "negative", "positive"]))
++        self.assertEqual([o["label"] for o in out], ["neutral", "negative", "positive"])
++        self.assertEqual([o["role"] for o in out], ["agent", "customer", "customer"])
++        self.assertEqual([o["index"] for o in out], [0, 1, 2])
++
++    def test_texts_are_sent_in_one_batch(self):
++        calls = []
++
++        def spy(texts):
++            calls.append(list(texts))
++            return [{"label": "neutral", "score": 1.0}] * len(texts)
++
++        S.classify_turns([T("agent", "a"), T("customer", "b")], spy)
++        self.assertEqual(calls, [["a", "b"]])  # appel wa7ed, machi wa7ed l kol turn
++
++    def test_no_turns_does_not_even_load_the_model(self):
++        self.assertEqual(S.classify_turns([], classifier=None), [])
++
++    def test_unknown_label_becomes_neutral(self):
++        out = S.classify_turns([T("customer")], classifier_from(["LABEL_7"]))
++        self.assertEqual(out[0]["label"], "neutral")
++
++    def test_label_case_is_normalised(self):
++        out = S.classify_turns([T("customer")], classifier_from(["Negative"]))
++        self.assertEqual(out[0]["label"], "negative")
++
++
++class SummaryTests(SimpleTestCase):
++    def test_no_customer_turns_is_unknown(self):
++        r = S.summarize([{"index": 0, "role": "agent", "label": "positive", "score": 1.0}])
++        self.assertEqual((r["overall"], r["trajectory"], r["customer_turns"]), ("unknown", "unknown", 0))
++
++    def test_agent_turns_are_ignored(self):
++        mixed = per_turn("negative", "negative") + [{"index": 9, "role": "agent", "label": "positive", "score": 1.0}] * 5
++        self.assertEqual(S.summarize(mixed)["overall"], "negative")
++
++    def test_overall_follows_the_mean(self):
++        self.assertEqual(S.summarize(per_turn("positive", "positive", "neutral"))["overall"], "positive")
++        self.assertEqual(S.summarize(per_turn("negative", "negative", "neutral"))["overall"], "negative")
++        self.assertEqual(S.summarize(per_turn("positive", "negative"))["overall"], "neutral")
++
++    def test_low_confidence_counts_less(self):
++        """Negative b 30% mashi bhal negative b 95%: ma kaykhrjch call mn neutral."""
++        self.assertEqual(S.summarize(per_turn("negative", score=0.2))["overall"], "neutral")
++        self.assertEqual(S.summarize(per_turn("negative", score=0.95))["overall"], "negative")
++
++    def test_trajectory_improved(self):
++        r = S.summarize(per_turn("negative", "negative", "positive", "positive"))
++        self.assertEqual(r["trajectory"], "improved")
++        self.assertLess(r["first_half"], r["second_half"])
++
++    def test_trajectory_worsened(self):
++        self.assertEqual(S.summarize(per_turn("positive", "neutral", "negative", "negative"))["trajectory"], "worsened")
++
++    def test_trajectory_stable(self):
++        self.assertEqual(S.summarize(per_turn("negative", "negative", "negative"))["trajectory"], "stable")
++
++    def test_single_turn_cannot_have_a_trajectory(self):
++        r = S.summarize(per_turn("negative"))
++        self.assertEqual(r["trajectory"], "stable")
++        self.assertIsNone(r["first_half"])
++
++    def test_counts_negative_turns(self):
++        self.assertEqual(S.summarize(per_turn("negative", "neutral", "negative"))["negative_turns"], 2)
++
++
++class AnalyzeSentimentTests(SimpleTestCase):
++    def test_result_shape_is_json_serialisable(self):
++        r = S.analyze_sentiment([T("agent"), T("customer")], classifier_from(["neutral", "negative"]))
++        self.assertEqual(set(r), {"turns", "summary"})
++        json.dumps(r)
++
++
++class TruthLabelsTests(SimpleTestCase):
++    """L labels f samples/*.truth.json: ila chi wa7ed tkhrb, eval kaywlli bla ma3na."""
++
++    def test_every_customer_turn_is_labelled_and_agent_turns_are_not(self):
++        for path in SAMPLES.glob("*.truth.json"):
++            for turn in json.loads(path.read_text(encoding="utf-8"))["turns"]:
++                if turn["speaker"] == "customer":
++                    self.assertIn(turn.get("sentiment"), S.LABELS, f"{path.name}: {turn['text']}")
++                else:
++                    self.assertNotIn("sentiment", turn)
+diff --git a/backend/api/samples/eval_sentiment.py b/backend/api/samples/eval_sentiment.py
+new file mode 100644
+index 0000000..72b25b0
+--- /dev/null
++++ b/backend/api/samples/eval_sentiment.py
+@@ -0,0 +1,37 @@
++"""python samples/eval_sentiment.py — kay9is model dyal sentiment b labels li ktbnahom b ydna f *.truth.json.
++
++Kan3tiw l model TEXT dyal truth (machi dyal Whisper): hakka kan9iso model bohdo, bla ma yt3ddb b ghalatat dyal transcription.
++Kat3ti: accuracy, confusion matrix (chno khlt m3a chno), w l jomal lli ghalat fihom model.
++"""
++import json
++import sys
++from collections import Counter
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
++from ai import sentiment
++from ai.contract import Turn
++
++here = Path(__file__).parent
++rows = []  # (sample, text, label sa7i7, label model, score)
++for path in sorted(here.glob("*.truth.json")):
++    customer = [t for t in json.loads(path.read_text(encoding="utf-8"))["turns"] if t["speaker"] == "customer"]
++    turns = [Turn("customer", "customer", t["start"], t["end"], t["text"]) for t in customer]
++    for t, p in zip(customer, sentiment.classify_turns(turns)):
++        rows.append((path.name.removesuffix(".truth.json"), t["text"], t["sentiment"], p["label"], p["score"]))
++
++correct = sum(1 for r in rows if r[2] == r[3])
++print(f"model={sentiment.DEFAULT_MODEL}")
++print(f"accuracy: {correct}/{len(rows)} = {correct / len(rows):.0%}\n")
++
++pairs = Counter((r[2], r[3]) for r in rows)
++print("confusion (rows = truth, cols = model):")
++print(f"{'':10s}" + "".join(f"{lab:>10s}" for lab in sentiment.LABELS))
++for truth in sentiment.LABELS:
++    print(f"{truth:10s}" + "".join(f"{pairs[(truth, pred)]:>10d}" for pred in sentiment.LABELS))
++
++wrong = [r for r in rows if r[2] != r[3]]
++if wrong:
++    print("\nghalat:")
++    for sample, text, truth, pred, score in wrong:
++        print(f"  [{sample}] truth={truth} model={pred} ({score:.2f})  {text}")

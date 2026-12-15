@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Phone, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Phone } from "lucide-react";
 import {
   PageHeader,
   SearchInput,
@@ -11,18 +11,8 @@ import {
 } from "@/components/ui";
 import CallDetailModal from "@/components/call-detail";
 import { callsApi } from "@/lib/api";
-import { DEMO_CALLS } from "@/lib/demoData";
-
-interface Call {
-  id: number;
-  agentName: string;
-  callDate: string;
-  duration: number;
-  sentiment: "positive" | "neutral" | "negative";
-  status: "analyzed" | "pending" | "failed";
-  score?: number;
-  predictedCsat?: number | null;
-}
+import { useCalls } from "@/lib/useCalls";
+import { formatDuration } from "@/lib/mappers";
 
 const SENTIMENT_VARIANT = {
   positive: "success",
@@ -33,63 +23,11 @@ const SENTIMENT_VARIANT = {
 export default function AllCalls() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCallId, setSelectedCallId] = useState<number | null>(null);
-  const [calls, setCalls] = useState<Call[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
-
-  useEffect(() => {
-    const fetchCalls = async () => {
-      try {
-        setLoading(true);
-        const response = await callsApi.getMyCalls();
-        const data = response.data || [];
-        setCalls(
-          data.map((call: any) => ({
-            id: call.id,
-            agentName: call.agent_name || call.agent?.username || "Unknown",
-            callDate: call.call_date
-              ? new Date(call.call_date).toLocaleString()
-              : "",
-            duration: call.duration || 0,
-            sentiment: call.sentiment || "neutral",
-            status: call.status || "analyzed",
-            score: call.score,
-            predictedCsat: call.predicted_csat ?? null,
-          })),
-        );
-        setIsDemo(false);
-      } catch (error) {
-        console.error("Failed to fetch calls:", error);
-        setCalls(
-          DEMO_CALLS.map((call) => ({
-            id: call.id,
-            agentName: call.agent_name,
-            callDate: new Date(call.call_date).toLocaleString(),
-            duration: call.duration,
-            sentiment: call.sentiment,
-            status: call.status,
-            score: call.score,
-            predictedCsat: call.predicted_csat,
-          })),
-        );
-        setIsDemo(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCalls();
-  }, []);
+  const { calls, loading, error, reload } = useCalls(callsApi.listVisibleCalls);
 
   const filteredCalls = calls.filter((call) =>
     call.agentName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
-
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
-  };
 
   if (loading) {
     return (
@@ -108,19 +46,23 @@ export default function AllCalls() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] p-6 text-sm text-rose-200" role="alert">
+        <p className="mb-3">{error}</p>
+        <button type="button" onClick={reload} className="rounded-lg border border-white/15 px-3 py-1.5 text-white hover:bg-white/10">
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Call analytics"
         title="All Team Calls"
         subtitle="View and analyze call recordings from your team"
-        action={
-          isDemo ? (
-            <Badge variant="warning">
-              <Sparkles className="h-3 w-3" /> Demo data
-            </Badge>
-          ) : undefined
-        }
       />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -191,14 +133,14 @@ export default function AllCalls() {
                       <p className="text-base font-semibold text-white">
                         {call.agentName}
                       </p>
-                      <Badge variant={SENTIMENT_VARIANT[call.sentiment]}>
-                        {call.sentiment}
+                      <Badge variant={call.sentiment ? SENTIMENT_VARIANT[call.sentiment] : "warning"}>
+                        {call.sentiment ?? (call.status === "failed" ? "failed" : "analysing")}
                       </Badge>
-                      {call.predictedCsat != null && (
-                        <CSATBadge score={call.predictedCsat} />
+                      {call.estimatedCsat != null && (
+                        <CSATBadge score={call.estimatedCsat} />
                       )}
                     </div>
-                    <p className="text-sm text-slate-500">{call.callDate}</p>
+                    <p className="text-sm text-slate-500">{new Date(call.callDate).toLocaleString()}</p>
                   </div>
                 </div>
 

@@ -25,7 +25,7 @@ class MigrationTests(TransactionTestCase):
 
     def test_migrate_all_the_way_back_and_forward(self):
         executor = MigrationExecutor(connection)
-        targets = [key for key in executor.loader.graph.leaf_nodes() if key[0] in ("users", "calls")]
+        targets = [key for key in executor.loader.graph.leaf_nodes() if key[0] in ("users", "calls", "reports", "companies")]
         zero = [(app, None) for app, _ in targets]
         try:
             executor.migrate(zero)  # backward: kol migration 3ndha reverse khddam

@@ -7,114 +7,30 @@ import ReportListItem, { Report } from "./agent/ReportListItem";
 import ReportDetailModal from "./agent/ReportDetailModal";
 import EmptyState from "./agent/EmptyState";
 import { reportsApi } from "@/lib/api";
-import { DEMO_AGENT_REPORTS } from "@/lib/demoData";
-import { Badge } from "@/components/ui";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function mapReport(r: any): Report {
-  const fmt = (d: string) =>
-    d
-      ? new Date(d).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })
-      : "";
-  const start = fmt(r.start_date);
-  const end = fmt(r.end_date);
-
-  const positivePercent = r.positive_calls_percentage ?? 0;
-  const negativePercent = r.negative_calls_percentage ?? 0;
-  const neutralPercent = Math.max(0, 100 - positivePercent - negativePercent);
-
-  // Build topics array from most_common_topics dict
-  const topics: { topic: string; count: number }[] = r.most_common_topics
-    ? Object.entries(r.most_common_topics as Record<string, number>)
-        .map(([topic, count]) => ({ topic, count }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 5)
-    : [];
-
-  // Weekly scores for monthly trend chart
-  const weeklyScores = r.weekly_analysis?.weekly_scores ?? undefined;
-
-  return {
-    id: r.id,
-    type: (r.report_type as "weekly" | "monthly") || "weekly",
-    period: start && end ? `${start} – ${end}` : start || end,
-    date: r.generated_at
-      ? new Date(r.generated_at).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })
-      : "",
-    score: Math.round((r.average_behavioral_score ?? 0) * 100),
-    trend:
-      r.behavioral_trend === "improving"
-        ? "up"
-        : r.behavioral_trend === "declining"
-          ? "down"
-          : "stable",
-    totalCalls: r.total_calls ?? 0,
-    avgDuration: r.average_call_duration ?? 0,
-    strengths: Array.isArray(r.strengths) ? r.strengths : [],
-    improvements: Array.isArray(r.weaknesses) ? r.weaknesses : [],
-    recommendations: Array.isArray(r.recommendations) ? r.recommendations : [],
-    topSkills:
-      r.empathy_score != null || r.professionalism_score != null
-        ? [
-            {
-              skill: "Empathy",
-              score: Math.round((r.empathy_score ?? 0) * 100),
-            },
-            {
-              skill: "Professionalism",
-              score: Math.round((r.professionalism_score ?? 0) * 100),
-            },
-            {
-              skill: "Problem Solving",
-              score: Math.round((r.problem_solving_score ?? 0) * 100),
-            },
-          ]
-        : undefined,
-    positivePercent: Math.round(positivePercent),
-    negativePercent: Math.round(negativePercent),
-    neutralPercent: Math.round(neutralPercent),
-    topics: topics.length > 0 ? topics : undefined,
-    consistencyScore: r.performance_consistency_score ?? undefined,
-    percentile: r.percentile_score ?? undefined,
-    csatScore: r.average_csat_score ?? undefined,
-    summary: r.summary || undefined,
-    executiveSummary: r.executive_summary || undefined,
-    rating: r.overall_rating ?? undefined,
-    aiGenerated: r.ai_generated ?? false,
-    weeklyScores,
-  };
-}
+import { mapAgentReport } from "@/lib/reports";
+import { errorMessage } from "@/lib/mappers";
+import { useAuthStore } from "@/store/authStore";
+import { Button } from "@/components/ui";
+import ErrorPanel from "@/components/ui/ErrorPanel";
 
 export default function AgentReports() {
   const [filter, setFilter] = useState<"all" | "weekly" | "monthly">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+  const { user } = useAuthStore();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
+  const [error, setError] = useState("");
+  const [generating, setGenerating] = useState<"week" | "month" | null>(null);
+  const [generateError, setGenerateError] = useState("");
 
   const fetchReports = async () => {
     try {
       setLoading(true);
-      const response = await reportsApi.getMyReports();
-      const rawData = response.data;
-      const reportsArray = Array.isArray(rawData)
-        ? rawData
-        : rawData?.reports || [];
-      setReports(reportsArray.map(mapReport));
-      setIsDemo(false);
-    } catch (error) {
-      console.error("Failed to fetch reports:", error);
-      setReports(DEMO_AGENT_REPORTS as Report[]);
-      setIsDemo(true);
+      setError("");
+      setReports((await reportsApi.listMy()).map(mapAgentReport));
+    } catch (err) {
+      setError(errorMessage(err, "Could not load your reports."));
     } finally {
       setLoading(false);
     }
@@ -125,13 +41,28 @@ export default function AgentReports() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Builds the report of the last 7 / 30 days from the agent's analysed calls (takes a few seconds when an LLM writes the summary).
+  const handleGenerate = async (type: "week" | "month") => {
+    if (!user) return;
+    setGenerating(type);
+    setGenerateError("");
+    try {
+      const { data } = await reportsApi.generateReport(user.id, type);
+      await fetchReports();
+      setSelectedReport(mapAgentReport(data));
+    } catch (err) {
+      setGenerateError(errorMessage(err, "Could not generate the report."));
+    } finally {
+      setGenerating(null);
+    }
+  };
+
   const handleViewDetails = async (report: Report) => {
     try {
       const response = await reportsApi.getReportDetail(report.id);
-      setSelectedReport(mapReport(response.data));
+      setSelectedReport(mapAgentReport(response.data));
     } catch {
-      // Fall back to list-serializer data if detail fetch fails
-      setSelectedReport(report);
+      setSelectedReport(report); // the list already has the headline numbers
     }
   };
 
@@ -165,13 +96,19 @@ export default function AgentReports() {
     );
   }
 
+  if (error) return <ErrorPanel message={error} onRetry={fetchReports} />;
+
   return (
     <div className="space-y-6">
-      {isDemo && (
-        <div className="flex justify-end">
-          <Badge variant="warning">Demo data</Badge>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {generateError && <p className="text-[13px] text-rose-300" role="alert">{generateError}</p>}
+        <Button variant="secondary" size="sm" loading={generating === "week"} disabled={generating !== null} onClick={() => handleGenerate("week")}>
+          Generate weekly report
+        </Button>
+        <Button size="sm" loading={generating === "month"} disabled={generating !== null} onClick={() => handleGenerate("month")}>
+          Generate monthly report
+        </Button>
+      </div>
       <PerformanceHeader
         latestScore={latestScore}
         avgScore={avgScore}

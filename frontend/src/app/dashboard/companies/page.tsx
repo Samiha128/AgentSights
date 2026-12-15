@@ -9,7 +9,8 @@ import {
   CompanyModal,
 } from "@/components/admin/companies";
 import { companiesApi } from "@/lib/api";
-import { DEMO_COMPANIES } from "@/lib/demoData";
+import { errorMessage } from "@/lib/mappers";
+import ErrorPanel from "@/components/ui/ErrorPanel";
 import { useToast, ConfirmDialog } from "@/components/ui";
 
 export default function CompaniesPage() {
@@ -19,7 +20,7 @@ export default function CompaniesPage() {
   const [showModal, setShowModal] = useState(false);
   const [companies, setCompanies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{
     open: boolean;
     companyId: number | null;
@@ -28,17 +29,13 @@ export default function CompaniesPage() {
     companyId: null,
   });
 
-  // Fetch companies from backend; fall back to demo data when it is unreachable.
   const fetchCompanies = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await companiesApi.getAllCompanies();
-      setCompanies(response.data || []);
-      setIsDemo(false);
+      setLoadError(null);
+      setCompanies(await companiesApi.listAll() as any[]);
     } catch (error) {
-      console.error("Failed to fetch companies:", error);
-      setCompanies(DEMO_COMPANIES);
-      setIsDemo(true);
+      setLoadError(errorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -74,62 +71,16 @@ export default function CompaniesPage() {
     setConfirmDelete({ open: false, companyId: null });
     if (!id) return;
 
-    if (isDemo) {
-      setCompanies((prev) => prev.filter((company) => company.id !== id));
-      toast.success("Company deleted successfully (demo)");
-      return;
-    }
-
     try {
       await companiesApi.deleteCompany(id);
       toast.success("Company deleted successfully");
       await fetchCompanies();
     } catch (error) {
-      console.error("Failed to delete company:", error);
-      toast.error("Failed to delete company");
+      toast.error(errorMessage(error, "Failed to delete company"));
     }
   };
 
   const handleSaveCompany = async (companyData: any) => {
-    if (isDemo) {
-      if (selectedCompany) {
-        setCompanies((prev) =>
-          prev.map((company) =>
-            company.id === selectedCompany.id
-              ? {
-                  ...company,
-                  ...companyData,
-                  phone: companyData.phone_number || company.phone,
-                }
-              : company,
-          ),
-        );
-      } else {
-        setCompanies((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            name: companyData.name,
-            industry: companyData.industry || "",
-            address: companyData.address || "",
-            phone: companyData.phone_number || "",
-            phone_number: companyData.phone_number || "",
-            purpose: companyData.purpose || "",
-            employees: 0,
-            created_at: new Date().toISOString(),
-            status: "active",
-          },
-        ]);
-      }
-      setShowModal(false);
-      toast.success(
-        selectedCompany
-          ? "Company updated successfully (demo)"
-          : "Company created successfully (demo)",
-      );
-      return;
-    }
-
     try {
       if (selectedCompany) {
         await companiesApi.updateCompany(selectedCompany.id, companyData);
@@ -144,10 +95,13 @@ export default function CompaniesPage() {
       );
       await fetchCompanies();
     } catch (error) {
-      console.error("Failed to save company:", error);
-      toast.error("Failed to save company");
+      toast.error(errorMessage(error, "Failed to save company"));
     }
   };
+
+  if (loadError) {
+    return <ErrorPanel message={loadError} onRetry={fetchCompanies} />;
+  }
 
   const stats = {
     total: companies.length,
@@ -169,7 +123,7 @@ export default function CompaniesPage() {
 
   return (
     <div className="space-y-6">
-      <CompaniesHeader onAddCompany={handleAddCompany} isDemo={isDemo} />
+      <CompaniesHeader onAddCompany={handleAddCompany} />
 
       <CompaniesStats
         total={stats.total}

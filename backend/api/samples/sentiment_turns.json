@@ -1,0 +1,896 @@
+{
+ "_readme": "Text-only customer turns for the sentiment benchmark. Written by an LLM, NOT by real callers: 'source' says so and 'reviewed' stays false until a human has checked the label (then set it to true). Labelling rules: samples/LABELING_GUIDELINE.md. Never tune a model on the 'test' split.",
+ "turns": [
+  {
+   "id": "t001",
+   "text": "Oh good, I am so relieved. I thought I had lost all my photos.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t002",
+   "text": "Thank you.",
+   "sentiment": "neutral",
+   "kind": "short",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t003",
+   "text": "I really appreciate how patient you have been with me.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t004",
+   "text": "You have made my day. Thank you for going the extra mile.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t005",
+   "text": "The app crashes every single time I try to pay my bill.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t006",
+   "text": "Okay, let me write that down.",
+   "sentiment": "neutral",
+   "kind": "short",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t007",
+   "text": "um i need a copy of my last invoice please",
+   "sentiment": "neutral",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t008",
+   "text": "This is the third time I am calling about the same problem and nothing has changed.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t009",
+   "text": "I have been on hold for forty minutes and nobody has picked up. This is unacceptable.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t010",
+   "text": "I was not expecting such a quick answer. Great job.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t011",
+   "text": "No, I have not tried restarting the router yet.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t012",
+   "text": "Please just cancel everything. I do not want to deal with you anymore.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t013",
+   "text": "Hi, I would like to check the balance on my prepaid card.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t014",
+   "text": "I would like to upgrade my plan to the one with more data.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t015",
+   "text": "Amazing, it is exactly what I was hoping for.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t016",
+   "text": "uh yes hello i want to know how much the premium plan costs",
+   "sentiment": "neutral",
+   "kind": "asr_style",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t017",
+   "text": "I would like to change my billing address, please.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t018",
+   "text": "Wonderful, the refund arrived this morning. Thanks for following up.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t019",
+   "text": "I feel like you are not listening to a word I am saying.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t020",
+   "text": "I understand it is not your fault, but I am furious about the delay.",
+   "sentiment": "negative",
+   "kind": "polite_negative",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t021",
+   "text": "Great, so now my card is blocked as well.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t022",
+   "text": "I was angry earlier, but you have sorted it out, so thank you.",
+   "sentiment": "positive",
+   "kind": "mixed",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t023",
+   "text": "no i already tried that twice it does not work",
+   "sentiment": "negative",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t024",
+   "text": "Sure, go ahead.",
+   "sentiment": "neutral",
+   "kind": "short",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t025",
+   "text": "you people keep telling me different things every time i call",
+   "sentiment": "negative",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t026",
+   "text": "Your company charged me twice and I want my money back today.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t027",
+   "text": "Is there a cancellation fee if I end the contract early?",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t028",
+   "text": "That is not what the previous agent said. Now I am completely confused and annoyed.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t029",
+   "text": "My flight was cancelled and nobody told me, I only found out at the airport.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t030",
+   "text": "Right. And what is the next step after that?",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t031",
+   "text": "I do not want a voucher, I want someone to actually fix my problem.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t032",
+   "text": "Thank you, you have been incredibly helpful today.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t033",
+   "text": "I am moving next month, so I need to transfer my service.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t034",
+   "text": "My name is Daniel Brooks and I live on Maple Street.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t035",
+   "text": "Could you repeat that, please? The line is not very clear.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t036",
+   "text": "No, that does not solve anything. I need to speak to a manager right now.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t037",
+   "text": "I cannot believe that I have to repeat my account number again.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t038",
+   "text": "I am happy with that solution, thank you.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t039",
+   "text": "Hello, I am calling back about the ticket I opened yesterday.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t040",
+   "text": "I paid for next day delivery and it has not arrived. Where is my order?",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t041",
+   "text": "Thanks for nothing, you have wasted my whole afternoon.",
+   "sentiment": "negative",
+   "kind": "polite_negative",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t042",
+   "text": "My account number is four five six seven eight nine.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t043",
+   "text": "I am extremely disappointed with the service I have received.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t044",
+   "text": "That is a relief. Thank you, you have saved me a lot of trouble.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t045",
+   "text": "perfect thanks a lot have a good one",
+   "sentiment": "positive",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t046",
+   "text": "Please send the confirmation to my new email address.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t047",
+   "text": "that is great thank you so much it works now",
+   "sentiment": "positive",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t048",
+   "text": "I was told the refund would take three days and it has been three weeks.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t049",
+   "text": "Sorry for being short earlier. You were right and I am glad you caught it.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t050",
+   "text": "Can you tell me what time the store opens on Saturday?",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t051",
+   "text": "Can I pay the invoice in two instalments?",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t052",
+   "text": "It says error code four oh four on the screen.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t053",
+   "text": "My reference number is in the email you sent me.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t054",
+   "text": "This is the best customer service I have had in years.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t055",
+   "text": "Yes, that is correct.",
+   "sentiment": "neutral",
+   "kind": "short",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t056",
+   "text": "Does the warranty cover accidental damage?",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t057",
+   "text": "It was fine for years and then you changed the plan and now everything costs double.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t058",
+   "text": "It is not perfect, but it is better than before, so thank you.",
+   "sentiment": "positive",
+   "kind": "mixed",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t059",
+   "text": "I am glad it is finally fixed, but it should not have taken two weeks.",
+   "sentiment": "negative",
+   "kind": "mixed",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t060",
+   "text": "That is perfect, thank you so much for sorting this out so quickly.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t061",
+   "text": "I have lost two days of work because of your outage.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t062",
+   "text": "Good, that makes sense now. I really appreciate the explanation.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t063",
+   "text": "Your website is useless and so is the chat support.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t064",
+   "text": "The agent was nice, but my problem is still not solved.",
+   "sentiment": "negative",
+   "kind": "mixed",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t065",
+   "text": "uh this is ridiculous i have been waiting since monday for the technician",
+   "sentiment": "negative",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t066",
+   "text": "Why does nobody in your company ever call me back like they promise?",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t067",
+   "text": "The technician was friendly and everything works perfectly now.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t068",
+   "text": "Lovely, thank you. I will definitely recommend your company to my friends.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t069",
+   "text": "Thanks, the issue is gone. Honestly, you were much better than the last agent I spoke to.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t070",
+   "text": "Great news, I was worried about that. Thank you for checking.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t071",
+   "text": "This is the worst customer service I have ever experienced.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t072",
+   "text": "Honestly I expected much better from a company like yours.",
+   "sentiment": "negative",
+   "kind": "polite_negative",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t073",
+   "text": "Brilliant, I will take the offer. Thank you for explaining it so clearly.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t074",
+   "text": "How long does a standard delivery usually take?",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t075",
+   "text": "Wow, you fixed it in five minutes. I am really impressed.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t076",
+   "text": "oh nice yes that is exactly what i needed",
+   "sentiment": "positive",
+   "kind": "asr_style",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t077",
+   "text": "Every month there is a mistake on my invoice. I am tired of it.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t078",
+   "text": "Sure, because that worked so well the last two times.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t079",
+   "text": "I received a letter about a price change and I would like to understand it.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t080",
+   "text": "I forgot my password and I need to reset it.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t081",
+   "text": "Thank you, but this is the third time I have explained this and I am losing patience.",
+   "sentiment": "negative",
+   "kind": "polite_negative",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t082",
+   "text": "Honestly, I am thinking about switching to another provider after this.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t083",
+   "text": "I am calling to complain about the way I was treated in your store yesterday.",
+   "sentiment": "negative",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t084",
+   "text": "I would like to book a seat on the morning flight to Casablanca.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t085",
+   "text": "Wow, thanks so much for transferring me for the fifth time. Really helpful.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t086",
+   "text": "Excellent, that solves my problem completely.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t087",
+   "text": "I am calling to ask whether you offer a student discount.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t088",
+   "text": "I appreciate your help, but frankly this should not have happened in the first place.",
+   "sentiment": "negative",
+   "kind": "polite_negative",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t089",
+   "text": "Okay, that works for now, I suppose.",
+   "sentiment": "neutral",
+   "kind": "mixed",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t090",
+   "text": "Fantastic. So I paid for premium and I get the slowest internet on the street.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t091",
+   "text": "Oh great, another hold message. Just what I needed today.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t092",
+   "text": "Fantastic, the new plan is much cheaper and the internet is faster too.",
+   "sentiment": "positive",
+   "kind": "plain",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t093",
+   "text": "yeah the email is the same one as before",
+   "sentiment": "neutral",
+   "kind": "asr_style",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t094",
+   "text": "the package arrived damaged again and nobody wants to take responsibility",
+   "sentiment": "negative",
+   "kind": "asr_style",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t095",
+   "text": "I am calling about my order, the number is A twelve thirty four.",
+   "sentiment": "neutral",
+   "kind": "plain",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t096",
+   "text": "Brilliant. I just love being told to call back tomorrow.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t097",
+   "text": "Oh sure, I would absolutely love to wait another week for an answer.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "test",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t098",
+   "text": "Yes, because repeating myself a fourth time is so much fun.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  },
+  {
+   "id": "t099",
+   "text": "Thanks a lot, now I have no internet at all.",
+   "sentiment": "negative",
+   "kind": "sarcasm",
+   "split": "dev",
+   "reviewed": false,
+   "source": "synthetic-llm"
+  }
+ ]
+}

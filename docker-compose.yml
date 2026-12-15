@@ -77,9 +77,14 @@ services:
         condition: service_completed_successfully
 
   # نسخة واحدة فقط من beat دائمًا، وإلا نُفِّذت المهام الدورية مرتين.
+  # --schedule: the default (celerybeat-schedule in the current folder = /app) is not writable by the non-root user.
+  # /celerybeat is owned by `app` (see Dockerfile) and is a named volume, so Beat remembers when each task last ran
+  # across restarts (otherwise a restart could run every periodic task again immediately).
   beat:
     <<: *backend
-    command: ["celery", "-A", "api", "beat", "-l", "info"]
+    command: ["celery", "-A", "api", "beat", "-l", "info", "--schedule=/celerybeat/schedule"]
+    volumes:
+      - beatdata:/celerybeat
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -88,4 +93,5 @@ volumes:
   pgdata:
   redisdata:
   media:
+  beatdata:  # Celery Beat schedule (one tiny file)
   models:  # نماذج Whisper وpyannote (مئات الميغابايت): لا تُنزَّل من جديد عند كل إعادة بناء

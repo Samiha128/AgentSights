@@ -41,6 +41,7 @@ def fake_classifier(texts):
     return [{"label": "negative" if "cancel" in t.lower() else "neutral", "score": 0.9} for t in texts]
 
 
+@mock.patch.dict(os.environ, {"LLM_API_KEY": ""})  # a key in the developer's .env must never make tests call the real API
 @override_settings(ANALYSIS_BACKEND="full")
 class PipelineStageTests(TestCase):
     def run_pipeline(self, transcript=None, diarize=None):
@@ -53,7 +54,7 @@ class PipelineStageTests(TestCase):
         res, _, _ = self.run_pipeline()
         self.assertEqual(res["schema_version"], 1)
         self.assertEqual({k: v["status"] for k, v in res["stages"].items()},
-                         {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok"})
+                         {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok", "llm": "skipped", "scoring": "ok"})
         self.assertEqual([t["role"] for t in res["transcript"]["turns"]], ["agent", "customer"])
         self.assertIn("behavioral_score", res["stages"]["behavioral"]["analysis"])
         self.assertIn("key_issues", res["stages"]["behavioral"]["summary"])
@@ -122,6 +123,58 @@ class PipelineStageTests(TestCase):
         json.dumps(res)
 
 
+@mock.patch.dict(os.environ, {"LLM_API_KEY": "test-key-not-real"})
+@override_settings(ANALYSIS_BACKEND="full")
+class LlmStageTests(TestCase):
+    """Same pipeline, but with an LLM key present. The LLM itself is replaced by a fake: no network."""
+
+    def run_pipeline(self, diarize=None):
+        with mock.patch("ai.transcription.transcribe", return_value=fake_transcript()) as t, \
+             mock.patch("ai.sentiment._load", return_value=fake_classifier), \
+             mock.patch("ai.diarization.diarize", **({"return_value": SEGS} if diarize is None else diarize)) as d:
+            return pipeline.analyze("x.wav", 12), t, d
+
+    FAKE = {"analysis": {"intent": "cancellation"}, "cache": "miss", "usage": {"calls": 1}}
+
+    def test_stage_runs_when_a_key_is_present(self):
+        with mock.patch("ai.llm_analysis.analyze_cached", return_value=self.FAKE) as m:
+            res, _, _ = self.run_pipeline()
+        self.assertEqual(res["stages"]["llm"]["status"], "ok")
+        self.assertEqual(res["stages"]["llm"]["analysis"]["intent"], "cancellation")
+        m.assert_called_once()
+
+    def test_scoring_stage_combines_the_stages(self):
+        fake = {**self.FAKE, "analysis": {"intent": "cancellation", "resolution": "unresolved",
+                                          "rubric": [{"criterion": "empathy", "score": 2, "evidence": "x y z"}]}}
+        with mock.patch("ai.llm_analysis.analyze_cached", return_value=fake):
+            res, _, _ = self.run_pipeline()
+        scoring = res["stages"]["scoring"]
+        self.assertEqual(scoring["status"], "ok")
+        self.assertEqual(scoring["skills"], {"Empathy": 40})
+        self.assertTrue(scoring["sources"]["llm"])
+        self.assertLessEqual(scoring["csat"]["score"], 3.0)  # unresolved + weak empathy
+
+    def test_llm_failure_is_isolated_and_message_is_safe(self):
+        from ai.llm_client import LLMError
+        with mock.patch("ai.llm_analysis.analyze_cached", side_effect=LLMError("LLM call failed after 4 attempts (last: HTTP 429).")):
+            res, _, _ = self.run_pipeline()
+        self.assertEqual(res["stages"]["llm"]["status"], "failed")
+        self.assertIn("429", res["stages"]["llm"]["error"])
+        self.assertEqual(res["stages"]["sentiment"]["status"], "ok")  # the other stages are untouched
+
+    def test_unexpected_llm_error_does_not_leak(self):
+        with mock.patch("ai.llm_analysis.analyze_cached", side_effect=RuntimeError("secret_internal_detail")):
+            res, _, _ = self.run_pipeline()
+        self.assertEqual(res["stages"]["llm"]["error"], "Stage failed unexpectedly.")
+
+    def test_without_roles_the_llm_is_not_called(self):
+        with mock.patch("ai.llm_analysis.analyze_cached") as m:
+            res, _, _ = self.run_pipeline(diarize={"side_effect": DiarizationUnavailable("x")})
+        m.assert_not_called()
+        self.assertEqual(res["stages"]["llm"]["status"], "skipped")
+
+
+@mock.patch.dict(os.environ, {"LLM_API_KEY": ""})
 @override_settings(MEDIA_ROOT=TMP, ANALYSIS_BACKEND="full")
 class TaskIntegrationTests(TestCase):
     """المهمة كاملة (ffprobe الحقيقي) مع نماذج مُحاكاة: الحالة والنتائج تُكتبان في قاعدة البيانات."""
@@ -164,6 +217,7 @@ class ResultsApiTests(APITestCase):
 
 
 @unittest.skipUnless(os.getenv("RUN_AI_TESTS") and os.getenv("HF_TOKEN"), "needs RUN_AI_TESTS=1 and HF_TOKEN (slow, loads models)")
+@mock.patch.dict(os.environ, {"LLM_API_KEY": ""})
 @override_settings(MEDIA_ROOT=TMP, ANALYSIS_BACKEND="full")
 class RealEndToEndTests(TestCase):
     """ملف صوتي حقيقي → المهمة → قاعدة البيانات، بالنماذج الحقيقية بلا أي محاكاة."""
@@ -181,7 +235,7 @@ class RealEndToEndTests(TestCase):
     def test_angry_call_end_to_end(self):
         call = self.run_sample("cancel_angry")
         stages = call.results["stages"]
-        self.assertEqual({k: v["status"] for k, v in stages.items()}, {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok"})
+        self.assertEqual({k: v["status"] for k, v in stages.items()}, {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok", "llm": "skipped", "scoring": "ok"})
         intr = stages["behavioral"]["analysis"]["interruption_analysis"]
         self.assertEqual((intr["customer_interruptions"], intr["agent_interruptions"]), (2, 0))
         roles = [t["role"] for t in call.results["transcript"]["turns"]]

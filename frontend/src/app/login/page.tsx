@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
+import { errorMessage } from "@/lib/mappers";
 
 const FEATURES = [
   {
@@ -125,11 +126,7 @@ export default function LoginPage() {
 
       router.push("/dashboard");
     } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.error ||
-        err.message ||
-        "Invalid credentials. Please try again.";
-      setError(errorMessage);
+      setError(errorMessage(err, "Invalid credentials. Please try again."));
     } finally {
       setIsLoading(false);
     }

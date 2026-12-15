@@ -1,43 +1,46 @@
-"""python samples/eval_sentiment.py — kay9is model dyal sentiment b labels li ktbnahom b ydna f *.truth.json.
+"""python samples/eval_sentiment.py [dev|test|all]  - measures the PRODUCTION sentiment model (ai.sentiment.DEFAULT_MODEL).
 
-Kan3tiw l model TEXT dyal truth (machi dyal Whisper): hakka kan9iso model bohdo, bla ma yt3ddb b ghalatat dyal transcription.
-Kat3ti: accuracy, confusion matrix (chno khlt m3a chno), w l jomal lli ghalat fihom model.
+Same data and metrics as compare_sentiment.py (that script compares many models; this one is the quick
+"is the model we ship still OK?" check, used as a CI gate). It feeds the model the clean TEXT of the labelled
+customer turns, so only the model is measured, not Whisper's transcription errors.
+
+Gate: set SENTIMENT_MIN_ACCURACY (e.g. 0.60) and the script exits with an error below it. Without it, it only prints.
 """
-import json
+import importlib.util
 import os
 import sys
-from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from ai import sentiment
-from ai.contract import Turn
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("compare_sentiment", HERE / "compare_sentiment.py")
+cmp = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cmp)  # reuse load_eval / metrics / bootstrap instead of copying them
 
-here = Path(__file__).parent
-rows = []  # (sample, text, label sa7i7, label model, score)
-for path in sorted(here.glob("*.truth.json")):
-    customer = [t for t in json.loads(path.read_text(encoding="utf-8"))["turns"] if t["speaker"] == "customer"]
-    turns = [Turn("customer", "customer", t["start"], t["end"], t["text"]) for t in customer]
-    for t, p in zip(customer, sentiment.classify_turns(turns)):
-        rows.append((path.name.removesuffix(".truth.json"), t["text"], t["sentiment"], p["label"], p["score"]))
+from ai import sentiment  # noqa: E402  (compare_sentiment already put the backend folder on sys.path)
 
-correct = sum(1 for r in rows if r[2] == r[3])
-print(f"model={sentiment.DEFAULT_MODEL}")
-print(f"accuracy: {correct}/{len(rows)} = {correct / len(rows):.0%}\n")
+split = sys.argv[1] if len(sys.argv) > 1 else "dev"
+records = cmp.load_eval(split, None)
+texts, truth = [r["text"] for r in records], [r["truth"] for r in records]
 
-pairs = Counter((r[2], r[3]) for r in rows)
+spec = sentiment.resolve_spec()
+classify, info = sentiment.build_classifier(spec)
+pred = [p["label"] for p in classify(texts)]
+
+m = cmp.metrics(truth, pred)
+print(f"model={spec}  dtype={info['dtype']}  split={split}  turns={len(records)}")
+print(f"accuracy {m['accuracy']:.0%}   macro-F1 {m['macro_f1']:.0%}   negative recall {m['negative_recall']:.0%}\n")
+
 print("confusion (rows = truth, cols = model):")
 print(f"{'':10s}" + "".join(f"{lab:>10s}" for lab in sentiment.LABELS))
-for truth in sentiment.LABELS:
-    print(f"{truth:10s}" + "".join(f"{pairs[(truth, pred)]:>10d}" for pred in sentiment.LABELS))
+for t in sentiment.LABELS:
+    print(f"{t:10s}" + "".join(f"{sum(a == t and b == p for a, b in zip(truth, pred)):>10d}" for p in sentiment.LABELS))
 
-wrong = [r for r in rows if r[2] != r[3]]
+wrong = [(r, p) for r, p in zip(records, pred) if r["truth"] != p]
 if wrong:
-    print("\nghalat:")
-    for sample, text, truth, pred, score in wrong:
-        print(f"  [{sample}] truth={truth} model={pred} ({score:.2f})  {text}")
+    print(f"\nmistakes ({len(wrong)}):")
+    for r, p in wrong:
+        print(f"  [{r['sample']}] truth={r['truth']} model={p}  {r['text']}")
 
-# Gate: f CI kan7to l-3otba f SENTIMENT_MIN_ACCURACY. Mahalliyan (bla env) ma kayn ta gate, ghir kan-chofo raqam.
 minimum = float(os.getenv("SENTIMENT_MIN_ACCURACY", "0"))
-if correct / len(rows) < minimum:
-    sys.exit(f"\nFAIL: accuracy {correct / len(rows):.0%} is below the minimum {minimum:.0%} (SENTIMENT_MIN_ACCURACY)")
+if m["accuracy"] < minimum:
+    sys.exit(f"\nFAIL: accuracy {m['accuracy']:.0%} is below the minimum {minimum:.0%} (SENTIMENT_MIN_ACCURACY)")

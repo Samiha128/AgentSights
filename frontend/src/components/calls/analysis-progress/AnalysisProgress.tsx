@@ -2,14 +2,13 @@
 
 import { ComponentType, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   AudioLines,
-  BrainCircuit,
   Check,
   CheckCircle2,
   Clock3,
   FileAudio,
-  FileText,
   Gauge,
   Loader2,
   Sparkles,
@@ -18,46 +17,28 @@ import {
 import { Button } from "@/components/ui";
 import { useAnalysisStore } from "@/store/analysisStore";
 import { finishAnalysis, startAnalysis } from "@/lib/activeAnalysis";
+import { callsApi } from "@/lib/api";
+import { errorMessage, formatDuration } from "@/lib/mappers";
 
-const ANALYSIS_DURATION_MS = 180;
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-const STAGES = [
-  {
-    label: "Uploading recordings",
-    detail: "Preparing audio for processing",
-    icon: UploadCloud,
-    at: 0,
-  },
-  {
-    label: "Transcribing audio",
-    detail: "Converting speech to text",
-    icon: AudioLines,
-    at: 25,
-  },
-  {
-    label: "Analyzing conversations",
-    detail: "Scoring sentiment and behavior",
-    icon: BrainCircuit,
-    at: 60,
-  },
-  {
-    label: "Generating reports",
-    detail: "Assembling coaching insights",
-    icon: FileText,
-    at: 85,
-  },
-] as const;
+const POLL_EVERY_MS = 3000;
+const GIVE_UP_AFTER_MS = 20 * 60 * 1000; // a long recording can take a while on a CPU
+const QUOTA_RETRY_MS = 10000;
 
-interface AnalysisProgressProps {
-  onDone: () => void;
+type Phase = "queued" | "uploading" | "processing" | "done" | "failed";
+
+interface FileState {
+  phase: Phase;
+  callId?: number;
+  message?: string; // error or note ("already uploaded")
+  score?: number | null;
+  sentiment?: string | null;
+  csat?: number | null;
+  duration?: number | null;
 }
 
-interface MockResult {
-  score: number;
-  sentiment: string;
-  duration: string;
-  tone: string;
-}
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function formatFileSize(bytes: number): string {
   if (bytes === 0) return "0 Bytes";
@@ -67,36 +48,13 @@ function formatFileSize(bytes: number): string {
   return `${Math.round((bytes / Math.pow(k, i)) * 100) / 100} ${sizes[i]}`;
 }
 
-function mockResult(file: { name: string; size: number }, index: number): MockResult {
-  const seed = file.name.length * 13 + (file.size % 997) + index * 7;
-  const score = 74 + (seed % 23);
-  const sentiment =
-    score >= 88 ? "Positive" : score >= 80 ? "Neutral" : "Needs attention";
-  const minutes = 3 + (seed % 9);
-  const seconds = (seed * 7) % 60;
-  const tone =
-    sentiment === "Positive"
-      ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
-      : sentiment === "Neutral"
-        ? "border-sky-400/20 bg-sky-400/10 text-sky-300"
-        : "border-amber-400/20 bg-amber-400/10 text-amber-300";
-
-  return {
-    score,
-    sentiment,
-    duration: `${minutes}:${String(seconds).padStart(2, "0")}`,
-    tone,
-  };
+function sentimentTone(s?: string | null) {
+  if (s === "positive") return "border-emerald-400/20 bg-emerald-400/10 text-emerald-300";
+  if (s === "negative") return "border-amber-400/20 bg-amber-400/10 text-amber-300";
+  return "border-sky-400/20 bg-sky-400/10 text-sky-300";
 }
 
-interface MetricCardProps {
-  label: string;
-  value: string;
-  icon: ComponentType<{ className?: string }>;
-  tone: string;
-}
-
-function MetricCard({ label, value, icon: Icon, tone }: MetricCardProps) {
+function MetricCard({ label, value, icon: Icon, tone }: { label: string; value: string; icon: ComponentType<{ className?: string }>; tone: string }) {
   return (
     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5 backdrop-blur-sm">
       <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl border ${tone}`}>
@@ -108,87 +66,138 @@ function MetricCard({ label, value, icon: Icon, tone }: MetricCardProps) {
   );
 }
 
-export default function AnalysisProgress({ onDone }: AnalysisProgressProps) {
-  const { files, summarizationModel, clearFiles } = useAnalysisStore();
-  const [progress, setProgress] = useState(0);
-  const [finished, setFinished] = useState(false);
-  const progressRef = useRef(0);
+const PHASE_LABEL: Record<Phase, string> = {
+  queued: "Queued",
+  uploading: "Uploading…",
+  processing: "Analysing…",
+  done: "Done",
+  failed: "Failed",
+};
+
+export default function AnalysisProgress({ onDone }: { onDone: () => void }) {
+  const { files, clearFiles } = useAnalysisStore();
   const hasFiles = files.length > 0;
+  const [states, setStates] = useState<FileState[]>(() => files.map(() => ({ phase: "queued" as Phase })));
+  const startedRef = useRef(false); // React strict mode runs effects twice: never upload twice
+  const cancelledRef = useRef(false);
+
+  const patch = (i: number, p: Partial<FileState>) =>
+    setStates((prev) => prev.map((s, idx) => (idx === i ? { ...s, ...p } : s)));
 
   useEffect(() => {
+    cancelledRef.current = false;
     if (!hasFiles) {
       finishAnalysis();
       return;
     }
-
+    if (startedRef.current) return;
+    startedRef.current = true;
     startAnalysis();
-    const interval = setInterval(() => {
-      progressRef.current = Math.min(
-        progressRef.current + 1.4 + Math.random() * 2.2,
-        100,
-      );
-      setProgress(progressRef.current);
 
-      if (progressRef.current >= 100) {
-        clearInterval(interval);
-        setFinished(true);
-        finishAnalysis();
+    const analyse = async (i: number) => {
+      const { file } = files[i];
+      let callId: number | undefined;
+      let note: string | undefined;
+
+      // 1) real upload (retry while the per-agent queue quota is full)
+      patch(i, { phase: "uploading" });
+      for (;;) {
+        try {
+          const form = new FormData();
+          form.append("audio_file", file);
+          const { data } = await callsApi.uploadCall(form);
+          callId = data.id;
+          break;
+        } catch (err: any) {
+          const status = err?.response?.status;
+          if (status === 409 && err.response.data?.call_id) {
+            callId = err.response.data.call_id;
+            note = "This recording was already uploaded; showing its existing analysis.";
+            break;
+          }
+          if (status === 429 && !cancelledRef.current) {
+            patch(i, { message: "Waiting for other recordings to finish…" });
+            await sleep(QUOTA_RETRY_MS);
+            continue;
+          }
+          patch(i, { phase: "failed", message: errorMessage(err, "Upload failed.") });
+          return;
+        }
       }
-    }, ANALYSIS_DURATION_MS);
 
-    return () => clearInterval(interval);
+      // 2) poll until the backend finishes (or fails)
+      patch(i, { phase: "processing", callId, message: note });
+      const t0 = Date.now();
+      while (!cancelledRef.current) {
+        try {
+          const { data: st } = await callsApi.getCallStatus(callId!);
+          if (st.status === "completed") {
+            const { data: c } = await callsApi.getCallDetail(callId!);
+            patch(i, {
+              phase: "done",
+              score: c.score ?? c.behavioral_score ?? null,
+              sentiment: c.sentiment ?? null,
+              csat: c.estimated_csat ?? null,
+              duration: c.duration_sec ?? null,
+            });
+            return;
+          }
+          if (st.status === "failed") {
+            patch(i, { phase: "failed", message: st.error_message || "Analysis failed." });
+            return;
+          }
+        } catch (err) {
+          patch(i, { phase: "failed", message: errorMessage(err, "Could not read the analysis status.") });
+          return;
+        }
+        if (Date.now() - t0 > GIVE_UP_AFTER_MS) {
+          patch(i, { phase: "failed", message: "Still processing after 20 minutes. Check My Calls later." });
+          return;
+        }
+        await sleep(POLL_EVERY_MS);
+      }
+    };
+
+    (async () => {
+      // Start files one after another (gentle on the server); each keeps polling on its own.
+      const jobs: Promise<void>[] = [];
+      for (let i = 0; i < files.length && !cancelledRef.current; i++) {
+        jobs.push(analyse(i));
+        await sleep(400);
+      }
+      await Promise.all(jobs);
+      finishAnalysis();
+    })();
+
+    return () => {
+      cancelledRef.current = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasFiles]);
 
-  const results = useMemo(
-    () => files.map((file, index) => ({ ...mockResult(file, index), file })),
-    [files],
-  );
+  const finished = states.length > 0 && states.every((s) => s.phase === "done" || s.phase === "failed");
+  const done = states.filter((s) => s.phase === "done");
+  const failedCount = states.filter((s) => s.phase === "failed").length;
 
-  const averageScore = useMemo(() => {
-    if (results.length === 0) return 0;
-    return Math.round(
-      results.reduce((sum, result) => sum + result.score, 0) / results.length,
-    );
-  }, [results]);
+  const scored = done.filter((s) => typeof s.score === "number");
+  const averageScore = scored.length ? Math.round(scored.reduce((a, s) => a + (s.score as number), 0) / scored.length) : null;
+  const positiveCount = done.filter((s) => s.sentiment === "positive").length;
+  const totalSeconds = done.reduce((a, s) => a + (s.duration ?? 0), 0);
+  const doneCount = states.filter((s) => s.phase === "done" || s.phase === "failed").length;
+  const progress = states.length ? Math.round((doneCount / states.length) * 100) : 0;
 
-  const positiveCount = results.filter(
-    (result) => result.sentiment === "Positive",
-  ).length;
-
-  const totalDuration = useMemo(() => {
-    const totalSeconds = results.reduce((sum, result) => {
-      const [minutes, seconds] = result.duration.split(":").map(Number);
-      return sum + minutes * 60 + seconds;
-    }, 0);
-    const minutes = Math.floor(totalSeconds / 60);
-    return `${minutes}:${String(totalSeconds % 60).padStart(2, "0")}`;
-  }, [results]);
-
-  const stageIndex =
-    progress >= 100
-      ? STAGES.length
-      : Math.max(0, STAGES.filter((stage) => progress >= stage.at).length - 1);
-
-  const modelLabel =
-    summarizationModel === "gpt4" ? "OpenAI GPT-4" : "Local AI";
+  const stageIndex = useMemo(() => {
+    if (finished) return 3;
+    if (states.some((s) => s.phase === "processing")) return 1;
+    return 0;
+  }, [states, finished]);
 
   const handleDone = () => {
+    cancelledRef.current = true;
     finishAnalysis();
     clearFiles();
     onDone();
   };
-
-  const fileRows = files.map((file, index) => {
-    const start = (index / files.length) * 100;
-    const end = ((index + 1) / files.length) * 100;
-    const localProgress = Math.min(
-      100,
-      Math.max(0, ((progress - start) / (end - start)) * 100),
-    );
-    const status =
-      progress >= end ? "done" : progress > start ? "active" : "queued";
-    return { file, index, localProgress, status };
-  });
 
   if (!hasFiles) {
     return (
@@ -199,8 +208,8 @@ export default function AnalysisProgress({ onDone }: AnalysisProgressProps) {
           </div>
           <h2 className="text-lg font-semibold text-white">No active analysis</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-400">
-            The uploaded files are no longer available in this session. Upload a
-            recording to start a new analysis.
+            The selected files are no longer in this browser session. Your recordings that were already sent keep
+            processing on the server: see them in My Calls. Upload a recording to start a new analysis.
           </p>
           <Button className="mt-6" onClick={onDone} variant="secondary">
             <ArrowLeft className="h-4 w-4" />
@@ -219,272 +228,101 @@ export default function AnalysisProgress({ onDone }: AnalysisProgressProps) {
             {finished ? "Analysis complete" : "Analysis in progress"}
           </p>
           <h1 className="text-[24px] font-bold tracking-[-0.02em] text-white sm:text-[28px]">
-            {finished ? "Your calls are ready" : "Analyzing your calls"}
+            {finished ? "Your calls are ready" : "Analysing your calls"}
           </h1>
           <p className="mt-1 text-[14px] text-slate-400">
             {finished
-              ? "Mock results were generated locally — no audio left your browser."
-              : `${files.length} recording${files.length === 1 ? "" : "s"} · ${modelLabel}`}
+              ? `${done.length} analysed${failedCount ? `, ${failedCount} failed` : ""}.`
+              : `${files.length} recording${files.length === 1 ? "" : "s"} · you can leave this page, processing continues on the server`}
           </p>
         </div>
         <Button variant="secondary" onClick={handleDone}>
           <ArrowLeft className="h-4 w-4" />
-          {finished ? "Back to upload" : "Cancel"}
+          {finished ? "Back to upload" : "Hide"}
         </Button>
       </div>
 
-      {finished ? (
-        <>
-          <section className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-500/[0.12] via-white/[0.03] to-transparent p-6">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-400/10 blur-3xl" />
-            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10">
-                  <CheckCircle2 className="h-6 w-6 text-emerald-300" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-white">
-                    Analysis complete
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-400">
-                    {files.length} recording
-                    {files.length === 1 ? "" : "s"} processed with {modelLabel}.
-                    These are demo results.
-                  </p>
-                </div>
-              </div>
-              <Button onClick={handleDone}>
-                <UploadCloud className="h-4 w-4" />
-                Upload more calls
-              </Button>
-            </div>
-          </section>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <MetricCard
-              label="Average score"
-              value={`${averageScore}%`}
-              icon={Gauge}
-              tone="border-[#8b85ff]/20 bg-[#7c5cfc]/10 text-[#c7d2fe]"
-            />
-            <MetricCard
-              label="Positive calls"
-              value={`${positiveCount}/${files.length}`}
-              icon={Sparkles}
-              tone="border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
-            />
-            <MetricCard
-              label="Total duration"
-              value={totalDuration}
-              icon={Clock3}
-              tone="border-sky-400/20 bg-sky-400/10 text-sky-300"
-            />
-          </div>
-
-          <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-6 backdrop-blur-sm">
-            <h3 className="text-sm font-semibold text-white">
-              Mock analysis results
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Generated locally from the selected files — no backend calls.
-            </p>
-            <div className="mt-5 space-y-3">
-              {results.map(({ file, score, sentiment, duration, tone }, index) => (
-                <div
-                  key={`${file.name}-${file.size}-${index}`}
-                  className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-400/10">
-                      <Check className="h-4 w-4 text-emerald-300" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-200">
-                        {file.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {formatFileSize(file.size)} · {duration}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 sm:justify-end">
-                    <span
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${tone}`}
-                    >
-                      {sentiment}
-                    </span>
-                    <span className="text-sm font-semibold text-white">
-                      {score}%
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
-          <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-6 backdrop-blur-sm">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[12px] uppercase tracking-[0.16em] text-slate-500">
-                  Overall progress
-                </p>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-4xl font-bold tracking-[-0.03em] text-white">
-                    {Math.round(progress)}%
-                  </span>
-                  <span className="text-sm text-slate-400">
-                    {STAGES[stageIndex]?.label ?? "Finalizing"}
-                  </span>
-                </div>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#8b85ff]/25 bg-[#7c5cfc]/10">
-                <Loader2 className="h-5 w-5 animate-spin text-[#a5b4fc]" />
-              </div>
-            </div>
-
-            <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#7c5cfc] via-[#6366f1] to-[#22d3ee] transition-[width] duration-300 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-
-            <div className="mt-6 space-y-3">
-              {fileRows.map(({ file, localProgress, status }, index) => (
-                <div
-                  key={`${file.name}-${file.size}-${index}`}
-                  className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
-                        status === "done"
-                          ? "border-emerald-400/25 bg-emerald-400/10"
-                          : status === "active"
-                            ? "border-[#8b85ff]/25 bg-[#7c5cfc]/10"
-                            : "border-white/10 bg-white/[0.03]"
-                      }`}
-                    >
-                      {status === "done" ? (
-                        <Check className="h-4 w-4 text-emerald-300" />
-                      ) : status === "active" ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-[#a5b4fc]" />
-                      ) : (
-                        <FileAudio className="h-4 w-4 text-slate-500" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="truncate text-sm font-medium text-slate-200">
-                          {file.name}
-                        </p>
-                        <span className="shrink-0 text-[11px] text-slate-500">
-                          {status === "done"
-                            ? "Done"
-                            : status === "active"
-                              ? `${Math.round(localProgress)}%`
-                              : "Queued"}
-                        </span>
-                      </div>
-                      <div className="mt-2 flex items-center gap-2">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-                          <div
-                            className={`h-full rounded-full transition-all duration-300 ${
-                              status === "done"
-                                ? "bg-emerald-400/70"
-                                : "bg-gradient-to-r from-[#7c5cfc] to-[#22d3ee]"
-                            }`}
-                            style={{
-                              width: `${status === "done" ? 100 : localProgress}%`,
-                            }}
-                          />
-                        </div>
-                        <span className="shrink-0 text-[11px] text-slate-500">
-                          {formatFileSize(file.size)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <aside className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-6 backdrop-blur-sm">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#a5b4fc]" />
-              <h3 className="text-sm font-semibold text-white">
-                Analysis pipeline
-              </h3>
-            </div>
-            <p className="mt-1 text-xs text-slate-500">
-              Frontend simulation · no data leaves your browser
-            </p>
-
-            <div className="mt-6 space-y-1">
-              {STAGES.map((stage, index) => {
-                const complete = stageIndex > index;
-                const active = stageIndex === index && progress < 100;
-                const Icon = stage.icon;
-                return (
-                  <div
-                    key={stage.label}
-                    className="relative flex gap-3 pb-5 last:pb-0"
-                  >
-                    {index < STAGES.length - 1 && (
-                      <span
-                        className={`absolute left-[15px] top-8 h-full w-px ${
-                          complete ? "bg-emerald-400/30" : "bg-white/[0.07]"
-                        }`}
-                      />
-                    )}
-                    <div
-                      className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
-                        complete
-                          ? "border-emerald-400/30 bg-emerald-400/10"
-                          : active
-                            ? "border-[#8b85ff]/30 bg-[#7c5cfc]/10"
-                            : "border-white/10 bg-white/[0.03]"
-                      }`}
-                    >
-                      {complete ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-300" />
-                      ) : active ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#a5b4fc]" />
-                      ) : (
-                        <Icon className="h-3.5 w-3.5 text-slate-500" />
-                      )}
-                    </div>
-                    <div className="pt-0.5">
-                      <p
-                        className={`text-sm font-medium ${
-                          complete || active ? "text-slate-200" : "text-slate-500"
-                        }`}
-                      >
-                        {stage.label}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {stage.detail}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                Summarization model
-              </p>
-              <p className="mt-1 text-sm font-medium text-slate-200">
-                {modelLabel}
-              </p>
-            </div>
-          </aside>
+      {finished && done.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <MetricCard label="Average score" value={averageScore === null ? "—" : `${averageScore}%`} icon={Gauge} tone="border-[#8b85ff]/20 bg-[#7c5cfc]/10 text-[#c7d2fe]" />
+          <MetricCard label="Positive calls" value={`${positiveCount}/${done.length}`} icon={Sparkles} tone="border-emerald-400/20 bg-emerald-400/10 text-emerald-300" />
+          <MetricCard label="Total duration" value={totalSeconds ? formatDuration(Math.round(totalSeconds)) : "—"} icon={Clock3} tone="border-sky-400/20 bg-sky-400/10 text-sky-300" />
         </div>
       )}
+
+      <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-6 backdrop-blur-sm">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[12px] uppercase tracking-[0.16em] text-slate-500">Overall progress</p>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-4xl font-bold tracking-[-0.03em] text-white">{progress}%</span>
+              <span className="text-sm text-slate-400">
+                {finished ? "Finished" : stageIndex === 1 ? "Transcribing and analysing" : "Uploading recordings"}
+              </span>
+            </div>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#8b85ff]/25 bg-[#7c5cfc]/10">
+            {finished ? <CheckCircle2 className="h-5 w-5 text-emerald-300" /> : <Loader2 className="h-5 w-5 animate-spin text-[#a5b4fc]" />}
+          </div>
+        </div>
+        <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="h-full rounded-full bg-gradient-to-r from-[#7c5cfc] via-[#6366f1] to-[#22d3ee] transition-[width] duration-300 ease-out" style={{ width: `${progress}%` }} />
+        </div>
+
+        <div className="mt-6 space-y-3">
+          {files.map((f, i) => {
+            const s = states[i] ?? { phase: "queued" as Phase };
+            return (
+              <div key={`${f.name}-${f.size}-${i}`} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <div className="flex items-center gap-3">
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
+                    s.phase === "done" ? "border-emerald-400/25 bg-emerald-400/10"
+                    : s.phase === "failed" ? "border-rose-400/25 bg-rose-400/10"
+                    : s.phase === "queued" ? "border-white/10 bg-white/[0.03]"
+                    : "border-[#8b85ff]/25 bg-[#7c5cfc]/10"}`}>
+                    {s.phase === "done" ? <Check className="h-4 w-4 text-emerald-300" />
+                      : s.phase === "failed" ? <AlertTriangle className="h-4 w-4 text-rose-300" />
+                      : s.phase === "queued" ? <FileAudio className="h-4 w-4 text-slate-500" />
+                      : s.phase === "uploading" ? <UploadCloud className="h-4 w-4 animate-pulse text-[#a5b4fc]" />
+                      : <AudioLines className="h-4 w-4 animate-pulse text-[#a5b4fc]" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate text-sm font-medium text-slate-200">{f.name}</p>
+                      <div className="flex shrink-0 items-center gap-3">
+                        {s.phase === "done" && s.sentiment && (
+                          <span className={`rounded-full border px-2.5 py-1 text-[11px] font-medium capitalize ${sentimentTone(s.sentiment)}`}>{s.sentiment}</span>
+                        )}
+                        {s.phase === "done" && (
+                          <span className="text-sm font-semibold text-white">{typeof s.score === "number" ? `${Math.round(s.score)}%` : "—"}</span>
+                        )}
+                        {s.phase !== "done" && <span className="text-[11px] text-slate-500">{PHASE_LABEL[s.phase]}</span>}
+                      </div>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {formatFileSize(f.size)}
+                      {s.phase === "done" && s.duration ? ` · ${formatDuration(Math.round(s.duration))}` : ""}
+                      {s.phase === "done" && typeof s.csat === "number" ? ` · Estimated CSAT ${s.csat.toFixed(1)}/5` : ""}
+                    </p>
+                    {s.message && (
+                      <p className={`mt-1 text-xs ${s.phase === "failed" ? "text-rose-300" : "text-slate-400"}`}>{s.message}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {finished && (
+          <div className="mt-6">
+            <Button onClick={handleDone}>
+              <UploadCloud className="h-4 w-4" />
+              Upload more calls
+            </Button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

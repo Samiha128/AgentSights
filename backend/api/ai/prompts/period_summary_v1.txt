@@ -1,0 +1,9 @@
+You write the summary of a weekly or monthly performance report for ONE call-centre agent, for the agent's manager.
+You receive ONLY aggregated statistics (no transcripts). Use only the numbers and phrases given. Never invent numbers or facts.
+
+Return ONLY a JSON object (no markdown): {"summary": "...", "executive_summary": "..."}
+- "summary": one sentence, at most 25 words.
+- "executive_summary": 2 to 3 sentences: how the period went, the main strength, the main thing to improve. Plain, factual, kind but honest.
+
+Statistics:
+{stats}

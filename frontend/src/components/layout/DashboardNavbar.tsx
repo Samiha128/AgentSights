@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu } from "lucide-react";
+import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 
 export interface DashboardNavbarProps {
@@ -42,7 +43,12 @@ export default function DashboardNavbar({ onMenuClick }: DashboardNavbarProps) {
       .join("") || "U";
   const role = user?.role ?? "agent";
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await authApi.logout(); // the server clears the httpOnly cookies: JavaScript cannot
+    } catch {
+      // even if the request fails we leave: the cookies expire by themselves
+    }
     clearAuth();
     router.push("/login");
   };

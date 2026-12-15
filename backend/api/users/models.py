@@ -33,6 +33,10 @@ class MyUser(AbstractUser):
         limit_choices_to={"role": "head_of_department"},
     )
 
+    phone = models.CharField(max_length=30, blank=True)
+    # A person belongs to at most one company. SET_NULL: deleting a company never deletes people.
+    company = models.ForeignKey("companies.Company", null=True, blank=True, on_delete=models.SET_NULL, related_name="members")
+
     objects = MyUserManager()
 
     @property

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { mockLogin } from "./mockAuth";
+import { unwrapList } from "./mappers";
 export interface BulkUploadCallResult {
   external_id?: string;
   filename: string;
@@ -60,7 +60,11 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // A 401 from login means "wrong password" and from refresh means "session over": retrying either would loop
+    // or, worse, reload the login page and erase the error message.
+    const isAuthCall = /\/users\/(login|logout|token\/refresh)\//.test(originalRequest?.url ?? "");
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
 
       try {
@@ -86,15 +90,50 @@ api.interceptors.response.use(
 
 // Auth API functions
 export const authApi = {
+  // Tokens come back as httpOnly cookies; the body only carries the user.
   login: (username: string, password: string) =>
-    mockLogin(username, password),
+    api.post("/users/login/", { username, password }),
+  logout: () => api.post("/users/logout/"),
 };
+
+// How many items a paginated endpoint has, without downloading them (the first page carries `count`).
+export async function countOf(url: string, params?: Record<string, string>): Promise<number> {
+  const { data } = await api.get(url, { params });
+  return Array.isArray(data) ? data.length : (data?.count ?? 0);
+}
+
+// The list endpoints are paginated (20 per page): follow `next` until the end, with a hard cap.
+export async function getAllPages(url: string, maxPages = 10) {
+  const items: unknown[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const { data } = await api.get(url, { params: { page } });
+    items.push(...unwrapList(data));
+    if (!data?.next) break;
+  }
+  return items;
+}
 
 // Calls API functions
 export const callsApi = {
   uploadCall: (formData: FormData) => api.post("/calls/upload/", formData),
 
-  getMyCalls: () => api.get("/calls/my-calls/"),
+  // Calls of the logged-in user only (an agent's own list), all pages, as a plain array.
+  listMyCalls: () => getAllPages("/calls/my-calls/"),
+
+  // Every call this user is allowed to see (head: their team, admin: all), as a plain array.
+  listVisibleCalls: () => getAllPages("/calls/"),
+
+  // Headline numbers computed by the database over the calls this user may see.
+  getStats: async () =>
+    (await api.get("/calls/stats/")).data as {
+      total_calls: number;
+      analyzed_calls: number;
+      avg_duration: number;
+      avg_score: number | null;
+    },
+
+  // Old shape ({data: [...]}) still used by the dashboards that are not connected yet (next step of phase 5).
+  getMyCalls: async () => ({ data: await getAllPages("/calls/my-calls/") as any[] }),
 
   getCallDetail: (id: number) => api.get(`/calls/${id}/`),
 
@@ -105,12 +144,8 @@ export const callsApi = {
 
 // Reports API functions
 export const reportsApi = {
-  generateReport: (
-    agentId: number,
-    reportType: "week" | "month",
-    startDate?: string,
-    endDate?: string,
-  ) =>
+  // Generates (or regenerates) the report of one agent for a period. "week" | "month".
+  generateReport: (agentId: number, reportType: "week" | "month", startDate?: string, endDate?: string) =>
     api.post("/reports/generate/", {
       agent_id: agentId,
       report_type: reportType,
@@ -118,19 +153,21 @@ export const reportsApi = {
       end_date: endDate,
     }),
 
-  getMyReports: () => api.get("/reports/my-reports/"),
-
-  getAgentReports: (agentId?: number) =>
-    agentId ? api.get(`/reports/agent/${agentId}/`) : api.get("/reports/all/"),
-
+  listMy: () => getAllPages("/reports/my-reports/"),
+  listVisible: () => getAllPages("/reports/all/"),
+  listForAgent: (agentId: number) => getAllPages(`/reports/agent/${agentId}/`),
   getReportDetail: (reportId: number) => api.get(`/reports/${reportId}/`),
 };
 
 // Users API functions
 export const usersApi = {
-  getAllUsers: (role?: string) => api.get("/users/all/", { params: { role } }),
+  getAllUsers: async (role?: string) => ({ data: (await usersApi.listAll(role)) as any[] }),
 
   getSubordinates: () => api.get("/users/subordinates/"),
+
+  // All pages, as plain arrays.
+  listSubordinates: () => getAllPages("/users/subordinates/"),
+  listAll: (role?: string) => getAllPages(role ? `/users/all/?role=${encodeURIComponent(role)}` : "/users/all/"),
 
   createAgent: (data: {
     username: string;
@@ -163,9 +200,11 @@ export const usersApi = {
 
 // Companies API functions
 export const companiesApi = {
-  getAllCompanies: () => api.get("/companies/all/"),
+  // All pages, as a plain array.
+  listAll: () => getAllPages("/companies/all/"),
+  getAllCompanies: async () => ({ data: (await getAllPages("/companies/all/")) as any[] }),
 
-  createCompany: (data: { name: string; keywords?: string[] }) =>
+  createCompany: (data: { name: string; industry?: string; address?: string; phone_number?: string; purpose?: string }) =>
     api.post("/companies/create/", data),
 
   getCompanyDetail: (id: number) => api.get(`/companies/${id}/`),
