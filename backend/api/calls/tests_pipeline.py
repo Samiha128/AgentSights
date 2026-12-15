@@ -36,10 +36,16 @@ def fake_transcript():
 SEGS = [SpeakerSegment(0.0, 5.0, "SPEAKER_00"), SpeakerSegment(6.0, 9.0, "SPEAKER_01")]
 
 
+def fake_classifier(texts):
+    """Model mzyf: "cancel" = negative. Tests ma kat7mlch model l7a9i9i (500MB + torch)."""
+    return [{"label": "negative" if "cancel" in t.lower() else "neutral", "score": 0.9} for t in texts]
+
+
 @override_settings(ANALYSIS_BACKEND="full")
 class PipelineStageTests(TestCase):
     def run_pipeline(self, transcript=None, diarize=None):
         with mock.patch("ai.transcription.transcribe", return_value=transcript or fake_transcript()) as t, \
+             mock.patch("ai.sentiment._load", return_value=fake_classifier), \
              mock.patch("ai.diarization.diarize", **({"return_value": SEGS} if diarize is None else diarize)) as d:
             return pipeline.analyze("x.wav", 12), t, d
 
@@ -47,14 +53,14 @@ class PipelineStageTests(TestCase):
         res, _, _ = self.run_pipeline()
         self.assertEqual(res["schema_version"], 1)
         self.assertEqual({k: v["status"] for k, v in res["stages"].items()},
-                         {"transcription": "ok", "diarization": "ok", "behavioral": "ok"})
+                         {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok"})
         self.assertEqual([t["role"] for t in res["transcript"]["turns"]], ["agent", "customer"])
         self.assertIn("behavioral_score", res["stages"]["behavioral"]["analysis"])
         self.assertIn("key_issues", res["stages"]["behavioral"]["summary"])
 
     def test_every_stage_records_its_duration(self):
         res, _, _ = self.run_pipeline()
-        for name in ("transcription", "diarization", "behavioral"):
+        for name in ("transcription", "diarization", "behavioral", "sentiment"):
             self.assertIsInstance(res["stages"][name]["ms"], int)
 
     def test_diarization_unavailable_keeps_the_transcript(self):
@@ -77,6 +83,25 @@ class PipelineStageTests(TestCase):
         self.assertEqual(res["stages"]["behavioral"]["status"], "failed")
         self.assertEqual(res["stages"]["diarization"]["status"], "ok")
         self.assertEqual(len(res["transcript"]["turns"]), 2)
+
+    def test_sentiment_result_is_in_the_stage(self):
+        res, _, _ = self.run_pipeline()
+        stage = res["stages"]["sentiment"]
+        self.assertEqual([t["label"] for t in stage["turns"]], ["neutral", "negative"])
+        self.assertEqual(stage["summary"]["overall"], "negative")
+
+    def test_sentiment_failure_is_isolated(self):
+        """Model tay7 (ma t7mlch...) = call kamla b transcript w behavioral, w stage kayban failed."""
+        with mock.patch("ai.sentiment.analyze_sentiment", side_effect=RuntimeError("C:\\secret\\model")):
+            res, _, _ = self.run_pipeline()
+        self.assertEqual(res["stages"]["sentiment"]["status"], "failed")
+        self.assertEqual(res["stages"]["sentiment"]["error"], "Stage failed unexpectedly.")
+        self.assertEqual(res["stages"]["behavioral"]["status"], "ok")
+        self.assertNotIn("secret", str(res))
+
+    def test_sentiment_skipped_without_roles(self):
+        res, _, _ = self.run_pipeline(diarize={"side_effect": DiarizationUnavailable("HF_TOKEN is not set.")})
+        self.assertEqual(res["stages"]["sentiment"]["status"], "skipped")
 
     def test_silent_audio_skips_later_stages_without_error(self):
         empty = Transcript("en", 5.0, "fake", [])
@@ -156,7 +181,7 @@ class RealEndToEndTests(TestCase):
     def test_angry_call_end_to_end(self):
         call = self.run_sample("cancel_angry")
         stages = call.results["stages"]
-        self.assertEqual({k: v["status"] for k, v in stages.items()}, {"transcription": "ok", "diarization": "ok", "behavioral": "ok"})
+        self.assertEqual({k: v["status"] for k, v in stages.items()}, {"transcription": "ok", "diarization": "ok", "behavioral": "ok", "sentiment": "ok"})
         intr = stages["behavioral"]["analysis"]["interruption_analysis"]
         self.assertEqual((intr["customer_interruptions"], intr["agent_interruptions"]), (2, 0))
         roles = [t["role"] for t in call.results["transcript"]["turns"]]

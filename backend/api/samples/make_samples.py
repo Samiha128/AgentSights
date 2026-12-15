@@ -45,7 +45,8 @@ for name, cfg in json.loads((HERE / "dialogues.json").read_text(encoding="utf-8"
         start = (max(0.0, prev_end - line["overlap_sec"]) if line.get("overlap_sec") else t) if i else 0.0
         placed.append((start, pcm))
         turns.append({"speaker": line["speaker"], "start": round(start, 2), "end": round(start + dur, 2), "text": line["text"],
-                      **({"overlaps_previous": True} if line.get("overlap_sec") else {})})
+                      **({"overlaps_previous": True} if line.get("overlap_sec") else {}),
+                      **({"sentiment": line["sentiment"]} if "sentiment" in line else {})})
         prev_end = start + dur
         t = prev_end + PAUSE
     total = int((t + 0.3) * sr)

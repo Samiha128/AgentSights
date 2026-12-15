@@ -15,7 +15,8 @@
       "speaker": "customer",
       "start": 4.43,
       "end": 8.97,
-      "text": "Hello. I would like to know the price of your premium plan."
+      "text": "Hello. I would like to know the price of your premium plan.",
+      "sentiment": "neutral"
     },
     {
       "speaker": "agent",
@@ -27,7 +28,8 @@
       "speaker": "customer",
       "start": 14.78,
       "end": 19.53,
-      "text": "Wonderful, that is exactly what I wanted to know. Thank you."
+      "text": "Wonderful, that is exactly what I wanted to know. Thank you.",
+      "sentiment": "positive"
     },
     {
       "speaker": "agent",

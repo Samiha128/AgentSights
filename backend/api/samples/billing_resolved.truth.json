@@ -15,7 +15,8 @@
       "speaker": "customer",
       "start": 7.43,
       "end": 11.53,
-      "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed."
+      "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed.",
+      "sentiment": "negative"
     },
     {
       "speaker": "agent",
@@ -27,7 +28,8 @@
       "speaker": "customer",
       "start": 20.69,
       "end": 23.17,
-      "text": "Thank you. The charges were both on the third of the month."
+      "text": "Thank you. The charges were both on the third of the month.",
+      "sentiment": "neutral"
     },
     {
       "speaker": "agent",
@@ -39,7 +41,8 @@
       "speaker": "customer",
       "start": 32.81,
       "end": 34.6,
-      "text": "Great. How long will the refund take?"
+      "text": "Great. How long will the refund take?",
+      "sentiment": "neutral"
     },
     {
       "speaker": "agent",
@@ -51,7 +54,8 @@
       "speaker": "customer",
       "start": 43.09,
       "end": 45.02,
-      "text": "That is perfect. Thank you so much for your help."
+      "text": "That is perfect. Thank you so much for your help.",
+      "sentiment": "positive"
     },
     {
       "speaker": "agent",
@@ -63,7 +67,8 @@
       "speaker": "customer",
       "start": 50.68,
       "end": 52.39,
-      "text": "No, that is all. Have a great day."
+      "text": "No, that is all. Have a great day.",
+      "sentiment": "positive"
     },
     {
       "speaker": "agent",

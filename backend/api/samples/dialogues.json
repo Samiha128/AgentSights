@@ -12,7 +12,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed."
+        "text": "Hi Sarah. I was charged twice for my internet bill this month and I would like this fixed.",
+        "sentiment": "negative"
       },
       {
         "speaker": "agent",
@@ -20,7 +21,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Thank you. The charges were both on the third of the month."
+        "text": "Thank you. The charges were both on the third of the month.",
+        "sentiment": "neutral"
       },
       {
         "speaker": "agent",
@@ -28,7 +30,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Great. How long will the refund take?"
+        "text": "Great. How long will the refund take?",
+        "sentiment": "neutral"
       },
       {
         "speaker": "agent",
@@ -36,7 +39,8 @@
       },
       {
         "speaker": "customer",
-        "text": "That is perfect. Thank you so much for your help."
+        "text": "That is perfect. Thank you so much for your help.",
+        "sentiment": "positive"
       },
       {
         "speaker": "agent",
@@ -44,7 +48,8 @@
       },
       {
         "speaker": "customer",
-        "text": "No, that is all. Have a great day."
+        "text": "No, that is all. Have a great day.",
+        "sentiment": "positive"
       },
       {
         "speaker": "agent",
@@ -65,7 +70,8 @@
       },
       {
         "speaker": "customer",
-        "text": "I want to cancel my service right now. This is the third time my internet has been down this week."
+        "text": "I want to cancel my service right now. This is the third time my internet has been down this week.",
+        "sentiment": "negative"
       },
       {
         "speaker": "agent",
@@ -74,7 +80,8 @@
       {
         "speaker": "customer",
         "text": "That is ridiculous. I do not care what your records say. I am paying for a service that does not work.",
-        "overlap_sec": 0.7
+        "overlap_sec": 0.7,
+        "sentiment": "negative"
       },
       {
         "speaker": "agent",
@@ -83,7 +90,8 @@
       {
         "speaker": "customer",
         "text": "I do not want a discount. I want my internet to work. Nobody has helped me and I am done with this company.",
-        "overlap_sec": 0.7
+        "overlap_sec": 0.7,
+        "sentiment": "negative"
       },
       {
         "speaker": "agent",
@@ -91,7 +99,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Unbelievable. Cancel my account immediately."
+        "text": "Unbelievable. Cancel my account immediately.",
+        "sentiment": "negative"
       },
       {
         "speaker": "agent",
@@ -99,7 +108,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Thanks for nothing."
+        "text": "Thanks for nothing.",
+        "sentiment": "negative"
       }
     ]
   },
@@ -116,7 +126,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Hello. I would like to know the price of your premium plan."
+        "text": "Hello. I would like to know the price of your premium plan.",
+        "sentiment": "neutral"
       },
       {
         "speaker": "agent",
@@ -124,7 +135,8 @@
       },
       {
         "speaker": "customer",
-        "text": "Wonderful, that is exactly what I wanted to know. Thank you."
+        "text": "Wonderful, that is exactly what I wanted to know. Thank you.",
+        "sentiment": "positive"
       },
       {
         "speaker": "agent",

@@ -140,7 +140,7 @@ def preload_models(**_):
     """
     if os.getenv("PRELOAD_MODELS") != "1" or settings.ANALYSIS_BACKEND != "full":
         return
-    from ai import diarization, transcription
+    from ai import diarization, sentiment, transcription
 
     transcription._load(transcription.DEFAULT_MODEL)  # إلزامي: إن فشل يسقط العامل ويظهر العطل فورًا
     log.info("Whisper model preloaded")
@@ -150,3 +150,8 @@ def preload_models(**_):
     except Exception:
         # اختياري: يعمل العامل بنتائج جزئية. نسجل بوضوح بدل أن يختفي العطل داخل نتائج المكالمات وحدها.
         log.exception("Diarization could NOT be preloaded; calls will complete without speaker roles")
+    try:
+        sentiment._load()
+        log.info("Sentiment model preloaded")
+    except Exception:
+        log.exception("Sentiment model could NOT be preloaded; calls will complete without sentiment")

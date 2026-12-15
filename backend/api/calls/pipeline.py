@@ -68,7 +68,7 @@ def analyze(path: str, duration_sec: int) -> dict:
     if settings.ANALYSIS_BACKEND == "stub":
         return _stub(duration_sec)
 
-    from ai import behavior, behavior_summary, diarization, transcription
+    from ai import behavior, behavior_summary, diarization, sentiment, transcription
     from ai.contract import Turn
 
     stages: dict[str, dict] = {}
@@ -112,6 +112,13 @@ def analyze(path: str, duration_sec: int) -> dict:
         out = timed("behavioral", run_behavior)
         behavioral = {**stages["behavioral"], **(out or {})}
     stages["behavioral"] = behavioral
+
+    # 4) Sentiment dyal customer: nafs l qa3ida, katkhtaj turns b adwar m3roufa, w ila fchlat ma katw93ch l call.
+    sentiment_stage = {"status": "skipped", "reason": "speaker roles unavailable"}
+    if any(t.role == "customer" for t in turns):
+        out = timed("sentiment", lambda: sentiment.analyze_sentiment(turns))
+        sentiment_stage = {**stages["sentiment"], **(out or {})}
+    stages["sentiment"] = sentiment_stage
 
     return {
         "schema_version": SCHEMA_VERSION,

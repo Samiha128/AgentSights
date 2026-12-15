@@ -19,3 +19,6 @@ speechbrain>=1.0,<1.1
 pytorch-metric-learning>=2.5,<3
 # huggingface_hub 1.x+ حذف use_auth_token الذي يستعمله pyannote 3.x.
 huggingface_hub>=0.24,<1.0
+
+# ── Sentiment (ai/sentiment.py): model HuggingFace 3la CPU. torch kayt-installa b Dockerfile, machi hna.
+transformers>=4.40,<5
