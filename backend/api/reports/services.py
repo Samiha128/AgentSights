@@ -45,7 +45,7 @@ def _scores_of(call: Call) -> dict:
 
 
 def _records(agent, start, end) -> list[dict]:
-    return [reporting.call_record((c.results or {}).get("stages") or {}, _scores_of(c), c.created_at.date().isoformat(), c.duration_sec or 0)
+    return [reporting.call_record((c.results or {}).get("stages") or {}, _scores_of(c), c.created_at.date().isoformat(), c.duration_sec or 0, call_id=c.id)
             for c in _calls(agent, start, end)]
 
 

@@ -1,0 +1,3415 @@
+[
+ {
+  "filename": "excellent_agent_resolved.mp3",
+  "content_hash": "54efd710a8fed4316c7a04bc1ca714a4e7fb2b1ddee1e99cf35c6f85db469448",
+  "duration_sec": 57,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 0,
+     "cache": "hit",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 0,
+      "latency_ms": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "technical_issue",
+      "rubric": [
+       {
+        "score": 5,
+        "evidence": "Thank you for calling Northwind Telecom. My name is Sarah. How can I help you today?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 5,
+        "evidence": "I am really sorry about that. I know how stressful that is when you work from home.",
+        "criterion": "empathy"
+       },
+       {
+        "score": 5,
+        "evidence": "I can see there was an outage in your area at 8 this morning, and our engineers fixed the line at 1030.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 5,
+        "evidence": "Could you restart your router for me while I stay on the line?",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 5,
+        "evidence": "As an apology for the inconvenience, I have added a $10 credit to your next bill.",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 5,
+        "evidence": "You are very welcome. Have a great day, and thank you for being a Northwind customer.",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called because their internet was down, affecting their work from home. The agent identified an outage, guided the customer to restart the router, and confirmed service was restored, then offered a $10 credit. The call ended with the customer thanking the agent and no further issues.",
+      "coaching": [
+       "When guiding a restart, mention that it refreshes the connection and often restores service.",
+       "Include a quick satisfaction check, e.g., 'Is everything working fine now?' before closing.",
+       "Address the customer by name at least once after the initial greeting to build rapport."
+      ],
+      "strengths": [
+       "Demonstrated strong empathy by acknowledging the customer's stress.",
+       "Provided clear, step‑by‑step troubleshooting instructions.",
+       "Offered a $10 credit as an apology, ending the call on a positive note."
+      ],
+      "resolution": "resolved",
+      "improvements": [
+       "Could briefly explain why restarting the router resolves the issue.",
+       "Ask the customer to confirm satisfaction before ending the call.",
+       "Use the customer's name more frequently to personalize the interaction."
+      ],
+      "resolution_reason": "The agent confirmed the outage was fixed, the customer regained connectivity after restarting the router, and the issue was resolved."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": 4.7,
+      "method": "rules_v1",
+      "components": [
+       {
+        "name": "base",
+        "effect": 3.0
+       },
+       {
+        "name": "customer_sentiment",
+        "effect": 0.25
+       },
+       {
+        "name": "trajectory",
+        "effect": 0.3
+       },
+       {
+        "name": "resolution",
+        "effect": 0.6
+       },
+       {
+        "name": "agent_rubric",
+        "effect": 0.5
+       }
+      ]
+     },
+     "skills": {
+      "Empathy": 100,
+      "Problem Solving": 100,
+      "Professionalism": 100
+     },
+     "status": "ok",
+     "quality": {
+      "score": 85.0,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 70.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 100.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": true,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 1,
+     "turns": [
+      {
+       "role": "agent",
+       "index": 0,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 1,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 2,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 3,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 4,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 5,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 6,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 7,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 8,
+       "label": "positive",
+       "score": 1.0
+      }
+     ],
+     "status": "ok",
+     "summary": {
+      "score": 0.25,
+      "overall": "positive",
+      "first_half": -0.5,
+      "trajectory": "improved",
+      "second_half": 1.0,
+      "customer_turns": 4,
+      "negative_turns": 1
+     }
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 70.0/100 (acceptable) Agent speaking too fast at 238.3 WPM (should be 120-180). Agent talking significantly more (talk ratio: 2.12:1) Excellent active listening (3 acknowledgments) Agent asked too many questions (4 questions)",
+      "key_issues": [
+       {
+        "type": "pacing",
+        "severity": "medium",
+        "description": "Agent speaking too fast at 238.3 WPM"
+       },
+       {
+        "type": "questions",
+        "severity": "low",
+        "description": "Suboptimal questioning pattern (4 questions)"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "response_time",
+        "description": "Optimal response timing (0.64s)"
+       },
+       {
+        "type": "active_listening",
+        "description": "Excellent active listening (3 acknowledgments)"
+       }
+      ],
+      "overall_score": 70.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 238.3,
+       "talk_ratio": 2.12,
+       "description": "Agent speaking too fast at 238.3 WPM (should be 120-180). Agent talking significantly more (talk ratio: 2.12:1)",
+       "agent_pacing": "too_fast",
+       "customer_wpm": 225.6
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (8.5%)",
+       "silence_count": 7,
+       "longest_silence": 0.84,
+       "silence_percentage": 8.5,
+       "avg_silence_duration": 0.68
+      },
+      "question_analysis": {
+       "status": "needs_improvement",
+       "description": "Agent asked too many questions (4 questions)",
+       "question_rate": 0.8,
+       "agent_questions": 4,
+       "question_pattern": "needs_improvement"
+      },
+      "response_analysis": {
+       "status": "good",
+       "description": "Agent response time is optimal (0.64s)",
+       "response_assessment": "optimal",
+       "avg_agent_response_time": 0.64
+      },
+      "listening_analysis": {
+       "status": "excellent",
+       "description": "Excellent active listening (3 acknowledgments)",
+       "acknowledgment_rate": 0.6,
+       "acknowledgment_count": 3,
+       "listening_assessment": "excellent"
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.6,
+       "acknowledgment_count": 3,
+       "listening_assessment": "excellent",
+       "acknowledgment_examples": [
+        {
+         "text": "Thank you for calling Northwind Telecom. My name is Sarah. How can I help you today?",
+         "timestamp": 0.0
+        },
+        {
+         "text": "I am really sorry about that. I know how stressful that is when you work from home. Let me help you ",
+         "timestamp": 10.04
+        },
+        {
+         "text": "You are very welcome. Have a great day, and thank you for being a Northwind customer.",
+         "timestamp": 52.68
+        }
+       ]
+      },
+      "behavioral_score": 70.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 4.98,
+         "start": 4.18,
+         "duration": 0.8,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 10.04,
+         "start": 9.4,
+         "duration": 0.64,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 19.46,
+         "start": 18.62,
+         "duration": 0.84,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 24.4,
+         "start": 23.84,
+         "duration": 0.56,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 35.32,
+         "start": 34.76,
+         "duration": 0.56,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 40.96,
+         "start": 40.22,
+         "duration": 0.74,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 52.68,
+         "start": 52.04,
+         "duration": 0.64,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        }
+       ],
+       "silence_count": 7,
+       "longest_silence": 0.84,
+       "total_silence_sec": 4.78,
+       "silence_percentage": 8.5,
+       "avg_silence_duration": 0.68
+      },
+      "words_per_minute": {
+       "agent_wpm": 238.3,
+       "talk_ratio": 2.12,
+       "agent_pacing": "too_fast",
+       "customer_wpm": 225.6,
+       "customer_pacing": "too_fast",
+       "agent_total_words": 136,
+       "agent_talk_time_sec": 34.24,
+       "customer_total_words": 64,
+       "customer_talk_time_sec": 17.02
+      },
+      "question_analysis": {
+       "agent_questions": 4,
+       "question_pattern": "needs_improvement",
+       "customer_questions": 0,
+       "agent_question_rate": 0.8
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 4.98,
+         "response_time": 0.8,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 10.04,
+         "response_time": 0.64,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 19.46,
+         "response_time": 0.84,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 24.4,
+         "response_time": 0.56,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 35.32,
+         "response_time": 0.56,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 40.96,
+         "response_time": 0.74,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 48.72,
+         "response_time": 0.44,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 52.68,
+         "response_time": 0.64,
+         "responding_speaker": "Agent"
+        }
+       ],
+       "avg_agent_response_time": 0.64,
+       "agent_response_assessment": "optimal",
+       "avg_customer_response_time": 0.66
+      }
+     }
+    },
+    "diarization": {
+     "ms": 30694,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 10126,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 4.18,
+      "role": "agent",
+      "text": "Thank you for calling Northwind Telecom. My name is Sarah. How can I help you today?",
+      "start": 0.0,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 9.4,
+      "role": "customer",
+      "text": "Hi, Sarah. My internet has been down since this morning, and I work from home, so it is quite urgent.",
+      "start": 4.98,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 18.62,
+      "role": "agent",
+      "text": "I am really sorry about that. I know how stressful that is when you work from home. Let me help you right away. Can I have your account number and the address on the account, please?",
+      "start": 10.04,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 23.84,
+      "role": "customer",
+      "text": "Sure. The number is 47291, and the address is 12 Oak Street.",
+      "start": 19.46,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 34.76,
+      "role": "agent",
+      "text": "Thank you. I have found your account. I can see there was an outage in your area at 8 this morning, and our engineers fixed the line at 1030. Could you restart your router for me while I stay on the line?",
+      "start": 24.4,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 40.22,
+      "role": "customer",
+      "text": "Okay, give me a second. Yes, the lights are green now, and I am back online. That was fast.",
+      "start": 35.32,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 48.28,
+      "role": "agent",
+      "text": "Wonderful. As an apology for the inconvenience, I have added a $10 credit to your next bill. Is there anything else I can help you with?",
+      "start": 40.96,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 52.04,
+      "role": "customer",
+      "text": "No, that is everything. Thank you so much, Sarah. You were really helpful.",
+      "start": 48.72,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 56.48,
+      "role": "agent",
+      "text": "You are very welcome. Have a great day, and thank you for being a Northwind customer.",
+      "start": 52.68,
+      "speaker": "SPEAKER_00"
+     }
+    ],
+    "duration": 56.81,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "sales_upsell_neutral.mp3",
+  "content_hash": "9c4e470ce64f5f1ef1cd42c492cffc2cf35966b9769448ddf1fcc108bf5a7dec",
+  "duration_sec": 36,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 2881,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 2872,
+      "prompt_tokens": 1291,
+      "completion_tokens": 1471
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "billing",
+      "rubric": [
+       {
+        "score": 5,
+        "evidence": "Good afternoon. Thank you for calling Northwind. This is Anna. How can I help?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 5,
+        "evidence": "Your next bill is on the 15th.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 5,
+        "evidence": "Your next bill is on the 15th.",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 4,
+        "evidence": "No problem at all. I'll leave a note on your account in case you change your mind.",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 5,
+        "evidence": "Anything else I can help with?",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called to find out the date of their next bill. The agent responded that the next bill is on the 15th, offered an upgrade which the customer declined, and then asked if anything else was needed. The call ended with the customer confirming no further issues and thanking the agent.",
+      "coaching": [
+       "When the call purpose is a straightforward billing inquiry, focus on the answer first and defer promotional offers unless the customer shows interest.",
+       "Add an empathy phrase such as 'I understand' after providing the requested information.",
+       "Ask a confirming question like 'Did that answer your question?' before the final closing."
+      ],
+      "strengths": [
+       "Provided a clear and friendly greeting.",
+       "Answered the billing date question accurately and promptly.",
+       "Closed the call politely by asking if anything else was needed."
+      ],
+      "resolution": "resolved",
+      "improvements": [
+       "Avoid offering an upsell immediately after answering a simple billing query.",
+       "Include a brief empathy statement to acknowledge the customer's request.",
+       "Confirm the customer's satisfaction before ending the call."
+      ],
+      "resolution_reason": "The agent gave the exact billing date the customer requested, and the customer confirmed no further assistance was needed."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": 4.0,
+      "method": "rules_v1",
+      "components": [
+       {
+        "name": "base",
+        "effect": 3.0
+       },
+       {
+        "name": "customer_sentiment",
+        "effect": 0.25
+       },
+       {
+        "name": "trajectory",
+        "effect": -0.3
+       },
+       {
+        "name": "resolution",
+        "effect": 0.6
+       },
+       {
+        "name": "agent_rubric",
+        "effect": 0.45
+       }
+      ]
+     },
+     "skills": {
+      "Problem Solving": 100,
+      "Professionalism": 93
+     },
+     "status": "ok",
+     "quality": {
+      "score": 85.5,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 75.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 96.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": true,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 6732,
+     "turns": [
+      {
+       "role": "agent",
+       "index": 0,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 1,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 2,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 3,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 4,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 5,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 6,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 7,
+       "label": "neutral",
+       "score": 1.0
+      }
+     ],
+     "status": "ok",
+     "summary": {
+      "score": 0.25,
+      "overall": "positive",
+      "first_half": 0.5,
+      "trajectory": "worsened",
+      "second_half": 0.0,
+      "customer_turns": 4,
+      "negative_turns": 0
+     }
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 75.0/100 (good) Agent speaking too fast at 231.8 WPM (should be 120-180) Excellent active listening (2 acknowledgments) Agent asked too many questions (3 questions)",
+      "key_issues": [
+       {
+        "type": "pacing",
+        "severity": "medium",
+        "description": "Agent speaking too fast at 231.8 WPM"
+       },
+       {
+        "type": "questions",
+        "severity": "low",
+        "description": "Suboptimal questioning pattern (3 questions)"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "response_time",
+        "description": "Optimal response timing (0.55s)"
+       },
+       {
+        "type": "active_listening",
+        "description": "Excellent active listening (2 acknowledgments)"
+       }
+      ],
+      "overall_score": 75.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 231.8,
+       "talk_ratio": 2.0,
+       "description": "Agent speaking too fast at 231.8 WPM (should be 120-180)",
+       "agent_pacing": "too_fast",
+       "customer_wpm": 258.2
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (10.1%)",
+       "silence_count": 6,
+       "longest_silence": 0.64,
+       "silence_percentage": 10.1,
+       "avg_silence_duration": 0.6
+      },
+      "question_analysis": {
+       "status": "needs_improvement",
+       "description": "Agent asked too many questions (3 questions)",
+       "question_rate": 0.75,
+       "agent_questions": 3,
+       "question_pattern": "needs_improvement"
+      },
+      "response_analysis": {
+       "status": "good",
+       "description": "Agent response time is optimal (0.55s)",
+       "response_assessment": "optimal",
+       "avg_agent_response_time": 0.55
+      },
+      "listening_analysis": {
+       "status": "excellent",
+       "description": "Excellent active listening (2 acknowledgments)",
+       "acknowledgment_rate": 0.5,
+       "acknowledgment_count": 2,
+       "listening_assessment": "excellent"
+      },
+      "overall_assessment": "good",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.5,
+       "acknowledgment_count": 2,
+       "listening_assessment": "excellent",
+       "acknowledgment_examples": [
+        {
+         "text": "Good afternoon. Thank you for calling Northwind. This is Anna. How can I help?",
+         "timestamp": 0.0
+        },
+        {
+         "text": "Of course. Your next bill is on the 15th. By the way, did you know you can upgrade to our fiber plan",
+         "timestamp": 8.18
+        }
+       ]
+      },
+      "behavioral_score": 75.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 4.66,
+         "start": 4.02,
+         "duration": 0.64,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 8.18,
+         "start": 7.58,
+         "duration": 0.6,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 16.18,
+         "start": 15.58,
+         "duration": 0.6,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 18.82,
+         "start": 18.22,
+         "duration": 0.6,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 24.74,
+         "start": 24.2,
+         "duration": 0.54,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 34.2,
+         "start": 33.58,
+         "duration": 0.62,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        }
+       ],
+       "silence_count": 6,
+       "longest_silence": 0.64,
+       "total_silence_sec": 3.6,
+       "silence_percentage": 10.1,
+       "avg_silence_duration": 0.6
+      },
+      "words_per_minute": {
+       "agent_wpm": 231.8,
+       "talk_ratio": 2.0,
+       "agent_pacing": "too_fast",
+       "customer_wpm": 258.2,
+       "customer_pacing": "too_fast",
+       "agent_total_words": 84,
+       "agent_talk_time_sec": 21.74,
+       "customer_total_words": 42,
+       "customer_talk_time_sec": 9.76
+      },
+      "question_analysis": {
+       "agent_questions": 3,
+       "question_pattern": "needs_improvement",
+       "customer_questions": 0,
+       "agent_question_rate": 0.75
+      },
+      "overall_assessment": "good",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 4.66,
+         "response_time": 0.64,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 8.18,
+         "response_time": 0.6,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 16.18,
+         "response_time": 0.6,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 18.82,
+         "response_time": 0.6,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 24.74,
+         "response_time": 0.54,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 28.64,
+         "response_time": 0.44,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 34.2,
+         "response_time": 0.62,
+         "responding_speaker": "Customer"
+        }
+       ],
+       "avg_agent_response_time": 0.55,
+       "agent_response_assessment": "optimal",
+       "avg_customer_response_time": 0.6
+      }
+     }
+    },
+    "diarization": {
+     "ms": 16813,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 7047,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 4.02,
+      "role": "agent",
+      "text": "Good afternoon. Thank you for calling Northwind. This is Anna. How can I help?",
+      "start": 0.0,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 7.58,
+      "role": "customer",
+      "text": "Hi, Anna. I would just like to know the date of my next bill.",
+      "start": 4.66,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 15.58,
+      "role": "agent",
+      "text": "Of course. Your next bill is on the 15th. By the way, did you know you can upgrade to our fiber plan for only $20 more per month?",
+      "start": 8.18,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 18.22,
+      "role": "customer",
+      "text": "Thanks, but I'm happy with my current speed.",
+      "start": 16.18,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 24.2,
+      "role": "agent",
+      "text": "It is three times faster and includes a free streaming subscription for six months. It is a great deal.",
+      "start": 18.82,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 28.2,
+      "role": "customer",
+      "text": "That sounds nice, but I really do not need it right now. Maybe later.",
+      "start": 24.74,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 33.58,
+      "role": "agent",
+      "text": "No problem at all. I'll leave a note on your account in case you change your mind. Anything else I can help with?",
+      "start": 28.64,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 35.54,
+      "role": "customer",
+      "text": "No, that is all. Thank you.",
+      "start": 34.2,
+      "speaker": "SPEAKER_01"
+     }
+    ],
+    "duration": 35.69,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "escalation_to_supervisor.mp3",
+  "content_hash": "07069cf130b545a3d2209172ed8153ab313452dd80ef0ef5e5aaa13a8fad1bee",
+  "duration_sec": 52,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 3448,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 3444,
+      "prompt_tokens": 1348,
+      "completion_tokens": 1427
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "technical_issue",
+      "rubric": [
+       {
+        "score": 5,
+        "evidence": "Thank you for calling Northwind. My name is Priya. How can I help you today?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 5,
+        "evidence": "I am very sorry. That is completely unacceptable. And I understand your frustration.",
+        "criterion": "empathy"
+       },
+       {
+        "score": 5,
+        "evidence": "I can see both tickets. The visits were cancelled by our scheduling system, which is our mistake.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 5,
+        "evidence": "I cannot book the technician myself for tomorrow, but my supervisor can. May I transfer you?",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 5,
+        "evidence": "I will write all the details in the ticket and stay on the line while I explain it to the supervisor so you do not have to repeat anything.",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 5,
+        "evidence": "Thank you for your patience. I am transferring you now and I have also added a credit for the week without service.",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called because their phone line had been out for a week and previous technician visits were cancelled. The agent apologized, reviewed the prior tickets, offered a credit for the downtime, and arranged a transfer to a supervisor to schedule a new visit, ending the call with the transfer and credit confirmation.",
+      "coaching": [
+       "When arranging a follow‑up visit, give the customer an estimated appointment window to set clear expectations",
+       "Ask the customer to confirm they understand and agree to the transfer before initiating it",
+       "After adding a credit, read back the credit amount and reference number to the customer for confirmation"
+      ],
+      "strengths": [
+       "Apologized sincerely and expressed empathy for the customer’s frustration",
+       "Took ownership of the scheduling error and provided a credit for the service outage",
+       "Stayed on the line to relay the issue to the supervisor, preventing the customer from repeating details"
+      ],
+      "resolution": "unresolved",
+      "improvements": [
+       "Offer a specific date or time window for the technician’s visit instead of a vague transfer",
+       "Confirm the transfer with the customer before proceeding to ensure they are ready",
+       "Provide a reference number for the added credit so the customer can verify it later"
+      ],
+      "resolution_reason": "The line outage was not repaired during the call; the agent transferred the customer to a supervisor for scheduling and added a credit, so the issue remains pending."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": null,
+      "method": "rules_v1",
+      "components": []
+     },
+     "skills": {
+      "Empathy": 100,
+      "Problem Solving": 100,
+      "Professionalism": 100
+     },
+     "status": "ok",
+     "quality": {
+      "score": 85.0,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 70.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 100.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": false,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 2623,
+     "error": "LLM provider returned HTTP 400 (not retryable) for https://api.groq.com/openai/v1/chat/completions model='openai/gpt-oss-120b': Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.",
+     "status": "failed"
+    },
+    "behavioral": {
+     "ms": 1,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 70.0/100 (acceptable) Agent speaking too fast at 220.3 WPM (should be 120-180). Agent talking significantly more (talk ratio: 2.07:1) Agent responds very quickly (0.37s, may not be listening) Excellent active listening (3 acknowledgments)",
+      "key_issues": [
+       {
+        "type": "pacing",
+        "severity": "medium",
+        "description": "Agent speaking too fast at 220.3 WPM"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "active_listening",
+        "description": "Excellent active listening (3 acknowledgments)"
+       },
+       {
+        "type": "questions",
+        "description": "Good questioning pattern (2 questions)"
+       }
+      ],
+      "overall_score": 70.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 220.3,
+       "talk_ratio": 2.07,
+       "description": "Agent speaking too fast at 220.3 WPM (should be 120-180). Agent talking significantly more (talk ratio: 2.07:1)",
+       "agent_pacing": "too_fast",
+       "customer_wpm": 236.6
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (4.2%)",
+       "silence_count": 4,
+       "longest_silence": 0.68,
+       "silence_percentage": 4.2,
+       "avg_silence_duration": 0.55
+      },
+      "question_analysis": {
+       "status": "good",
+       "description": "Good question pattern (2 questions asked)",
+       "question_rate": 0.4,
+       "agent_questions": 2,
+       "question_pattern": "good"
+      },
+      "response_analysis": {
+       "status": "moderate",
+       "description": "Agent responds very quickly (0.37s, may not be listening)",
+       "response_assessment": "too_quick",
+       "avg_agent_response_time": 0.37
+      },
+      "listening_analysis": {
+       "status": "excellent",
+       "description": "Excellent active listening (3 acknowledgments)",
+       "acknowledgment_rate": 0.6,
+       "acknowledgment_count": 3,
+       "listening_assessment": "excellent"
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.6,
+       "acknowledgment_count": 3,
+       "listening_assessment": "excellent",
+       "acknowledgment_examples": [
+        {
+         "text": "Thank you for calling Northwind. My name is Priya. How can I help you today?",
+         "timestamp": 0.0
+        },
+        {
+         "text": "I am very sorry. That is completely unacceptable. And I understand your frustration. Let me look at ",
+         "timestamp": 10.4
+        },
+        {
+         "text": "Thank you for your patience. I am transferring you now and I have also added a credit for the week w",
+         "timestamp": 46.52
+        }
+       ]
+      },
+      "behavioral_score": 70.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 4.2,
+         "start": 3.68,
+         "duration": 0.52,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 18.56,
+         "start": 17.88,
+         "duration": 0.68,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 37.18,
+         "start": 36.68,
+         "duration": 0.5,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 43.48,
+         "start": 42.98,
+         "duration": 0.5,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        }
+       ],
+       "silence_count": 4,
+       "longest_silence": 0.68,
+       "total_silence_sec": 2.2,
+       "silence_percentage": 4.2,
+       "avg_silence_duration": 0.55
+      },
+      "words_per_minute": {
+       "agent_wpm": 220.3,
+       "talk_ratio": 2.07,
+       "agent_pacing": "too_fast",
+       "customer_wpm": 236.6,
+       "customer_pacing": "too_fast",
+       "agent_total_words": 122,
+       "agent_talk_time_sec": 33.22,
+       "customer_total_words": 59,
+       "customer_talk_time_sec": 14.96
+      },
+      "question_analysis": {
+       "agent_questions": 2,
+       "question_pattern": "good",
+       "customer_questions": 0,
+       "agent_question_rate": 0.4
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 4.2,
+         "response_time": 0.52,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 10.4,
+         "response_time": 0.32,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 18.56,
+         "response_time": 0.68,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 22.64,
+         "response_time": 0.4,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 34.08,
+         "response_time": 0.46,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 37.18,
+         "response_time": 0.5,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 43.48,
+         "response_time": 0.5,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 46.52,
+         "response_time": 0.24,
+         "responding_speaker": "Agent"
+        }
+       ],
+       "avg_agent_response_time": 0.37,
+       "agent_response_assessment": "too_quick",
+       "avg_customer_response_time": 0.54
+      }
+     }
+    },
+    "diarization": {
+     "ms": 28229,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 7482,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 3.68,
+      "role": "agent",
+      "text": "Thank you for calling Northwind. My name is Priya. How can I help you today?",
+      "start": 0.0,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 10.08,
+      "role": "customer",
+      "text": "This is the third time I call about the same problem. My line has been cut for a week and nobody fixes it.",
+      "start": 4.2,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 17.88,
+      "role": "agent",
+      "text": "I am very sorry. That is completely unacceptable. And I understand your frustration. Let me look at the previous tickets on your account.",
+      "start": 10.4,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 22.24,
+      "role": "customer",
+      "text": "Please do. I have been told twice that a technician would come and nobody came.",
+      "start": 18.56,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 33.62,
+      "role": "agent",
+      "text": "I can see both tickets. The visits were cancelled by our scheduling system, which is our mistake. I cannot book the technician myself for tomorrow, but my supervisor can. May I transfer you?",
+      "start": 22.64,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 36.68,
+      "role": "customer",
+      "text": "Fine. But I do not want to explain everything again.",
+      "start": 34.08,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 42.98,
+      "role": "agent",
+      "text": "I will write all the details in the ticket and stay on the line while I explain it to the supervisor so you do not have to repeat anything.",
+      "start": 37.18,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 46.28,
+      "role": "customer",
+      "text": "Okay. Thank you. At least you are being honest with me.",
+      "start": 43.48,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 51.8,
+      "role": "agent",
+      "text": "Thank you for your patience. I am transferring you now and I have also added a credit for the week without service.",
+      "start": 46.52,
+      "speaker": "SPEAKER_00"
+     }
+    ],
+    "duration": 52.13,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "bad_agent_hallucination.mp3",
+  "content_hash": "06cc8ea604b7236b9c926792aa61e88b957f54a4f5033e5496a014c6b0698783",
+  "duration_sec": 70,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 3596,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 3592,
+      "prompt_tokens": 1405,
+      "completion_tokens": 1511
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "billing",
+      "rubric": [
+       {
+        "score": 1,
+        "evidence": "Northwind, telecom, what do you want?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 2,
+        "evidence": "I just told you. Our system shows nothing wrong.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 1,
+        "evidence": "The basic plan does not have roaming, but it does after the first month.",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 1,
+        "evidence": "I have another customer waiting, so I will close the ticket, and a manager will call you in ten minutes.",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 2,
+        "evidence": "Goodbye.",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called to confirm whether their basic mobile plan includes roaming for an upcoming trip to Spain, citing a previous large bill. The agent gave contradictory information, did not verify the account, and promised a supervisor call, but the issue remained unresolved.",
+      "coaching": [
+       "Start each call with a courteous greeting and state your name and company",
+       "Check the customer's account status and plan entitlements before responding",
+       "Give precise, unambiguous information and confirm the customer understands the solution"
+      ],
+      "strengths": [],
+      "resolution": "unresolved",
+      "improvements": [
+       "Use a polite greeting and introduce yourself",
+       "Verify the customer's account and plan details before giving information",
+       "Provide clear, consistent answers without contradictions"
+      ],
+      "resolution_reason": "The agent did not provide a clear answer or confirm the plan details, and the promised supervisor call was not fulfilled during the call."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": 1.0,
+      "method": "rules_v1",
+      "components": [
+       {
+        "name": "base",
+        "effect": 3.0
+       },
+       {
+        "name": "customer_sentiment",
+        "effect": -0.8
+       },
+       {
+        "name": "trajectory",
+        "effect": -0.3
+       },
+       {
+        "name": "resolution",
+        "effect": -0.6
+       },
+       {
+        "name": "agent_rubric",
+        "effect": -0.4
+       }
+      ]
+     },
+     "skills": {
+      "Problem Solving": 30,
+      "Professionalism": 27
+     },
+     "status": "ok",
+     "quality": {
+      "score": 46.5,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 65.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 28.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": true,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 3399,
+     "turns": [
+      {
+       "role": "agent",
+       "index": 0,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 1,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 2,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 3,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 4,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 5,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 6,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 7,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 8,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 9,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 10,
+       "label": "neutral",
+       "score": 1.0
+      }
+     ],
+     "status": "ok",
+     "summary": {
+      "score": -0.8,
+      "overall": "negative",
+      "first_half": -0.5,
+      "trajectory": "worsened",
+      "second_half": -1.0,
+      "customer_turns": 5,
+      "negative_turns": 4
+     }
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 65.0/100 (acceptable) Agent WPM: 191.1 Agent responds very quickly (0.49s, may not be listening) Agent asked too few questions (1 questions)",
+      "key_issues": [
+       {
+        "type": "questions",
+        "severity": "low",
+        "description": "Suboptimal questioning pattern (1 questions)"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "talk_ratio",
+        "description": "Balanced conversation (talk ratio: 1.19:1)"
+       },
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "active_listening",
+        "description": "Good active listening (2 acknowledgments)"
+       }
+      ],
+      "overall_score": 65.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 191.1,
+       "talk_ratio": 1.19,
+       "description": "Agent WPM: 191.1",
+       "agent_pacing": "slightly_fast",
+       "customer_wpm": 204.8
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (5.3%)",
+       "silence_count": 6,
+       "longest_silence": 0.8,
+       "silence_percentage": 5.3,
+       "avg_silence_duration": 0.62
+      },
+      "question_analysis": {
+       "status": "needs_improvement",
+       "description": "Agent asked too few questions (1 questions)",
+       "question_rate": 0.17,
+       "agent_questions": 1,
+       "question_pattern": "needs_improvement"
+      },
+      "response_analysis": {
+       "status": "moderate",
+       "description": "Agent responds very quickly (0.49s, may not be listening)",
+       "response_assessment": "too_quick",
+       "avg_agent_response_time": 0.49
+      },
+      "listening_analysis": {
+       "status": "good",
+       "description": "Good active listening (2 acknowledgments)",
+       "acknowledgment_rate": 0.33,
+       "acknowledgment_count": 2,
+       "listening_assessment": "good"
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.33,
+       "acknowledgment_count": 2,
+       "listening_assessment": "good",
+       "acknowledgment_examples": [
+        {
+         "text": "I am sure. Actually, no. The basic plan does not have roaming, but it does after the first month. Do",
+         "timestamp": 24.9
+        },
+        {
+         "text": "A supervisor will definitely call you today. Goodbye.",
+         "timestamp": 66.54
+        }
+       ]
+      },
+      "behavioral_score": 65.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 2.76,
+         "start": 1.96,
+         "duration": 0.8,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 10.94,
+         "start": 10.32,
+         "duration": 0.62,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 19.92,
+         "start": 19.4,
+         "duration": 0.52,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 38.76,
+         "start": 38.18,
+         "duration": 0.58,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 46.44,
+         "start": 45.84,
+         "duration": 0.6,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 60.88,
+         "start": 60.3,
+         "duration": 0.58,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        }
+       ],
+       "silence_count": 6,
+       "longest_silence": 0.8,
+       "total_silence_sec": 3.7,
+       "silence_percentage": 5.3,
+       "avg_silence_duration": 0.62
+      },
+      "words_per_minute": {
+       "agent_wpm": 191.1,
+       "talk_ratio": 1.19,
+       "agent_pacing": "slightly_fast",
+       "customer_wpm": 204.8,
+       "customer_pacing": "slightly_fast",
+       "agent_total_words": 115,
+       "agent_talk_time_sec": 36.1,
+       "customer_total_words": 97,
+       "customer_talk_time_sec": 28.42
+      },
+      "question_analysis": {
+       "agent_questions": 1,
+       "question_pattern": "needs_improvement",
+       "customer_questions": 2,
+       "agent_question_rate": 0.17
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 2.76,
+         "response_time": 0.8,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 10.94,
+         "response_time": 0.62,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 19.92,
+         "response_time": 0.52,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 24.9,
+         "response_time": 0.42,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 32.58,
+         "response_time": 0.38,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 38.76,
+         "response_time": 0.58,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 46.44,
+         "response_time": 0.6,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 52.32,
+         "response_time": 0.38,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 60.88,
+         "response_time": 0.58,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 66.54,
+         "response_time": 0.46,
+         "responding_speaker": "Agent"
+        }
+       ],
+       "avg_agent_response_time": 0.49,
+       "agent_response_assessment": "too_quick",
+       "avg_customer_response_time": 0.58
+      }
+     }
+    },
+    "diarization": {
+     "ms": 38828,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 10855,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 1.96,
+      "role": "agent",
+      "text": "Northwind, telecom, what do you want?",
+      "start": 0.0,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 10.32,
+      "role": "customer",
+      "text": "Hi, I am traveling to Spain next week, and I want to know if my mobile plan includes roaming, because last year I got a huge bill.",
+      "start": 2.76,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 19.4,
+      "role": "agent",
+      "text": "Yes, all our plans include free roaming in 190 countries, plus free satellite internet on cruise ships. It is guaranteed by European law.",
+      "start": 10.94,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 24.48,
+      "role": "customer",
+      "text": "Really? That is not what the website says. Are you sure? I have the basic plan.",
+      "start": 19.92,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 32.2,
+      "role": "agent",
+      "text": "I am sure. Actually, no. The basic plan does not have roaming, but it does after the first month. Do not worry about it.",
+      "start": 24.9,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 38.18,
+      "role": "customer",
+      "text": "I do not understand. Does it include roaming or not? I need a clear answer before I travel.",
+      "start": 32.58,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 45.84,
+      "role": "agent",
+      "text": "I just told you. Our system shows nothing wrong. You will not be charged more than five dollars. That is our policy since 2010.",
+      "start": 38.76,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 51.94,
+      "role": "customer",
+      "text": "You have not even checked my account. Last year I was charged 200 euros, and nobody warned me.",
+      "start": 46.44,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 60.3,
+      "role": "agent",
+      "text": "That cannot be true. We never charge that much. Anyway, I have another customer waiting, so I will close the ticket, and a manager will call you in ten minutes.",
+      "start": 52.32,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 66.08,
+      "role": "customer",
+      "text": "This is unacceptable. I want a written confirmation, and I want to speak with a supervisor right now.",
+      "start": 60.88,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 69.86,
+      "role": "agent",
+      "text": "A supervisor will definitely call you today. Goodbye.",
+      "start": 66.54,
+      "speaker": "SPEAKER_01"
+     }
+    ],
+    "duration": 70.29,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "technical_support_long_resolved.mp3",
+  "content_hash": "693e6ce185150dfd1f5d164a351892314c5b6bdbfe02ef5771e4d1460bedc6ef",
+  "duration_sec": 57,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 3282,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 3279,
+      "prompt_tokens": 1340,
+      "completion_tokens": 1335
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "technical_issue",
+      "rubric": [
+       {
+        "score": 5,
+        "evidence": "Thanks for calling Northwind Technical Support. This is Mark.",
+        "criterion": "greeting"
+       },
+       {
+        "score": 5,
+        "evidence": "Your phone still has the old password saved.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 5,
+        "evidence": "Choose the one that ends with northwind .com, then tap on Server Settings and enter your new password.",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 5,
+        "evidence": "If it happens again, just repeat those steps.",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 5,
+        "evidence": "Anything else for today?",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called because their email app on their phone stopped syncing due to a password error. The agent guided them through updating the password in the account settings, verified the connection, and confirmed that new emails were arriving. The customer acknowledged the issue was fixed and thanked the agent, ending the call on a positive note.",
+      "coaching": [
+       "Begin with a brief empathy phrase such as \"I’m sorry you’re having trouble with your email sync\"",
+       "After giving instructions, pause and ask the customer to repeat the key action to ensure they followed correctly",
+       "Before ending, ask the customer to send a test email to verify full functionality"
+      ],
+      "strengths": [
+       "Provided clear, step‑by‑step instructions for updating the password",
+       "Accurately identified the cause of the sync issue",
+       "Closed the call politely and confirmed resolution"
+      ],
+      "resolution": "resolved",
+      "improvements": [
+       "Add an empathetic statement acknowledging the inconvenience of the sync problem",
+       "Summarize the troubleshooting steps before asking the customer to try them",
+       "Confirm the customer's understanding after each major step"
+      ],
+      "resolution_reason": "The agent updated the password on the phone, verified the account was connected, and the customer confirmed emails were now arriving."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": null,
+      "method": "rules_v1",
+      "components": []
+     },
+     "skills": {
+      "Problem Solving": 100,
+      "Professionalism": 100
+     },
+     "status": "ok",
+     "quality": {
+      "score": 82.5,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 65.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 100.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": false,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 1227,
+     "error": "LLM provider returned HTTP 400 (not retryable) for https://api.groq.com/openai/v1/chat/completions model='openai/gpt-oss-120b': Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.",
+     "status": "failed"
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 65.0/100 (acceptable) Agent WPM: 186.4. Agent dominating conversation (talk ratio: 85.5:1) Agent responds very quickly (0.38s, may not be listening) Excellent active listening (2 acknowledgments) Agent asked too many questions (2 questions)",
+      "key_issues": [
+       {
+        "type": "talk_ratio",
+        "severity": "high",
+        "description": "Agent dominating conversation (talk ratio: 85.5:1)"
+       },
+       {
+        "type": "questions",
+        "severity": "low",
+        "description": "Suboptimal questioning pattern (2 questions)"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "active_listening",
+        "description": "Excellent active listening (2 acknowledgments)"
+       }
+      ],
+      "overall_score": 65.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 186.4,
+       "talk_ratio": 85.5,
+       "description": "Agent WPM: 186.4. Agent dominating conversation (talk ratio: 85.5:1)",
+       "agent_pacing": "slightly_fast",
+       "customer_wpm": 500.0
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (1.5%)",
+       "silence_count": 1,
+       "longest_silence": 0.82,
+       "silence_percentage": 1.5,
+       "avg_silence_duration": 0.82
+      },
+      "question_analysis": {
+       "status": "needs_improvement",
+       "description": "Agent asked too many questions (2 questions)",
+       "question_rate": 1.0,
+       "agent_questions": 2,
+       "question_pattern": "needs_improvement"
+      },
+      "response_analysis": {
+       "status": "moderate",
+       "description": "Agent responds very quickly (0.38s, may not be listening)",
+       "response_assessment": "too_quick",
+       "avg_agent_response_time": 0.38
+      },
+      "listening_analysis": {
+       "status": "excellent",
+       "description": "Excellent active listening (2 acknowledgments)",
+       "acknowledgment_rate": 1.0,
+       "acknowledgment_count": 2,
+       "listening_assessment": "excellent"
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 1.0,
+       "acknowledgment_count": 2,
+       "listening_assessment": "excellent",
+       "acknowledgment_examples": [
+        {
+         "text": "Thanks for calling Northwind Technical Support. This is Mark. What seems to be the problem? My email",
+         "timestamp": 0.0
+        },
+        {
+         "text": "Yes, I changed it last week from my laptop. That explains it. Your phone still has the old password ",
+         "timestamp": 16.32
+        }
+       ]
+      },
+      "behavioral_score": 65.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 15.7,
+         "start": 14.88,
+         "duration": 0.82,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        }
+       ],
+       "silence_count": 1,
+       "longest_silence": 0.82,
+       "total_silence_sec": 0.82,
+       "silence_percentage": 1.5,
+       "avg_silence_duration": 0.82
+      },
+      "words_per_minute": {
+       "agent_wpm": 186.4,
+       "talk_ratio": 85.5,
+       "agent_pacing": "slightly_fast",
+       "customer_wpm": 500.0,
+       "customer_pacing": "too_fast",
+       "agent_total_words": 171,
+       "agent_talk_time_sec": 55.04,
+       "customer_total_words": 2,
+       "customer_talk_time_sec": 0.24
+      },
+      "question_analysis": {
+       "agent_questions": 2,
+       "question_pattern": "needs_improvement",
+       "customer_questions": 0,
+       "agent_question_rate": 1.0
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 15.7,
+         "response_time": 0.82,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 16.32,
+         "response_time": 0.38,
+         "responding_speaker": "Agent"
+        }
+       ],
+       "avg_agent_response_time": 0.38,
+       "agent_response_assessment": "too_quick",
+       "avg_customer_response_time": 0.82
+      }
+     }
+    },
+    "diarization": {
+     "ms": 28460,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 8579,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 14.88,
+      "role": "agent",
+      "text": "Thanks for calling Northwind Technical Support. This is Mark. What seems to be the problem? My email app on my phone stopped syncing yesterday. I keep seeing an error about the password. Okay, that is usually easy to fix. First, did you change your email password recently?",
+      "start": 0.0,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 15.94,
+      "role": "customer",
+      "text": "Mm -hmm.",
+      "start": 15.7,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 56.48,
+      "role": "agent",
+      "text": "Yes, I changed it last week from my laptop. That explains it. Your phone still has the old password saved. Let us update it together. Open the Settings app and tap on Accounts. Okay, I am in Accounts. I see two accounts here. Choose the one that ends with northwind .com, then tap on Server Settings and enter your new password. Done. It says Verifying. And now it says Connected. Great. Now pull down on your inbox to refresh. Do you see the new emails coming in? Yes, they are all arriving. Thank you. I would never have found that on my own. Happy to help. If it happens again, just repeat those steps. Anything else for today? No, that was it. Thanks, Mark.",
+      "start": 16.32,
+      "speaker": "SPEAKER_01"
+     }
+    ],
+    "duration": 56.89,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "wrong_info_then_correction.mp3",
+  "content_hash": "98762d2c0bc5bb9c93b87dbb7aa83d32f7c6bcc4bdbb12811e24d9908108e451",
+  "duration_sec": 37,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 4090,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 4086,
+      "prompt_tokens": 1279,
+      "completion_tokens": 2288
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "product_question",
+      "rubric": [
+       {
+        "score": 5,
+        "evidence": "Northwind Telecom, this is David. How can I help?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 4,
+        "evidence": "Sorry, I made a mistake.",
+        "criterion": "empathy"
+       },
+       {
+        "score": 4,
+        "evidence": "The return window is 30 days, not 90. And yes, you do need the original box.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 5,
+        "evidence": "I will email you a prepaid return label right now. You will get it in about 5 minutes.",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 4,
+        "evidence": "apologize for the confusion.",
+        "criterion": "professionalism"
+       }
+      ],
+      "summary": "The customer called to return a router and asked about the return window and whether the original box was required. The agent initially gave incorrect information, corrected it, apologized, and promised to email a prepaid return label, which the customer accepted.",
+      "coaching": [
+       "Double‑check return policy information before responding to the customer",
+       "End calls with a closing statement such as \"Is there anything else I can help you with today?\"",
+       "Use complete apology language, e.g., \"I apologize for the confusion,\" rather than \"apologize for the confusion.\""
+      ],
+      "strengths": [
+       "Provided the return policy and corrected it promptly",
+       "Apologized for the mistake and confusion",
+       "Offered a prepaid return label immediately"
+      ],
+      "resolution": "resolved",
+      "improvements": [
+       "Verify policy details before stating them to avoid misinformation",
+       "Include a clear closing question to confirm if further help is needed",
+       "Use a full apology phrase (e.g., \"I apologize\") for better professionalism"
+      ],
+      "resolution_reason": "The agent corrected the return policy, confirmed the need for the original box, and sent a prepaid return label, satisfying the customer's request."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": 4.8,
+      "method": "rules_v1",
+      "components": [
+       {
+        "name": "base",
+        "effect": 3.0
+       },
+       {
+        "name": "customer_sentiment",
+        "effect": 0.5
+       },
+       {
+        "name": "trajectory",
+        "effect": 0.3
+       },
+       {
+        "name": "resolution",
+        "effect": 0.6
+       },
+       {
+        "name": "agent_rubric",
+        "effect": 0.35
+       }
+      ]
+     },
+     "skills": {
+      "Empathy": 80,
+      "Problem Solving": 90,
+      "Professionalism": 90
+     },
+     "status": "ok",
+     "quality": {
+      "score": 86.5,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 85.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 88.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": true,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 3688,
+     "turns": [
+      {
+       "role": "agent",
+       "index": 0,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 1,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 2,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 3,
+       "label": "positive",
+       "score": 1.0
+      }
+     ],
+     "status": "ok",
+     "summary": {
+      "score": 0.5,
+      "overall": "positive",
+      "first_half": 0.0,
+      "trajectory": "improved",
+      "second_half": 1.0,
+      "customer_turns": 2,
+      "negative_turns": 0
+     }
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 85.0/100 (good) Agent WPM: 196.8. Agent dominating conversation (talk ratio: 4.13:1) Agent average response time: 0.0s Excellent active listening (1 acknowledgments)",
+      "key_issues": [
+       {
+        "type": "talk_ratio",
+        "severity": "high",
+        "description": "Agent dominating conversation (talk ratio: 4.13:1)"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "active_listening",
+        "description": "Excellent active listening (1 acknowledgments)"
+       },
+       {
+        "type": "questions",
+        "description": "Good questioning pattern (1 questions)"
+       }
+      ],
+      "overall_score": 85.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 196.8,
+       "talk_ratio": 4.13,
+       "description": "Agent WPM: 196.8. Agent dominating conversation (talk ratio: 4.13:1)",
+       "agent_pacing": "slightly_fast",
+       "customer_wpm": 215.0
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (3.1%)",
+       "silence_count": 2,
+       "longest_silence": 0.58,
+       "silence_percentage": 3.1,
+       "avg_silence_duration": 0.57
+      },
+      "question_analysis": {
+       "status": "good",
+       "description": "Good question pattern (1 questions asked)",
+       "question_rate": 0.5,
+       "agent_questions": 1,
+       "question_pattern": "good"
+      },
+      "response_analysis": {
+       "status": "needs_attention",
+       "description": "Agent average response time: 0.0s",
+       "response_assessment": "unknown",
+       "avg_agent_response_time": 0.0
+      },
+      "listening_analysis": {
+       "status": "excellent",
+       "description": "Excellent active listening (1 acknowledgments)",
+       "acknowledgment_rate": 0.5,
+       "acknowledgment_count": 1,
+       "listening_assessment": "excellent"
+      },
+      "overall_assessment": "good",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.5,
+       "acknowledgment_count": 1,
+       "listening_assessment": "excellent",
+       "acknowledgment_examples": [
+        {
+         "text": "apologize for the confusion. I will email you a prepaid return label right now. You will get it in a",
+         "timestamp": 28.66
+        }
+       ]
+      },
+      "behavioral_score": 85.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 23.7,
+         "start": 23.12,
+         "duration": 0.58,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 35.06,
+         "start": 34.5,
+         "duration": 0.56,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        }
+       ],
+       "silence_count": 2,
+       "longest_silence": 0.58,
+       "total_silence_sec": 1.14,
+       "silence_percentage": 3.1,
+       "avg_silence_duration": 0.57
+      },
+      "words_per_minute": {
+       "agent_wpm": 196.8,
+       "talk_ratio": 4.13,
+       "agent_pacing": "slightly_fast",
+       "customer_wpm": 215.0,
+       "customer_pacing": "slightly_fast",
+       "agent_total_words": 95,
+       "agent_talk_time_sec": 28.96,
+       "customer_total_words": 23,
+       "customer_talk_time_sec": 6.42
+      },
+      "question_analysis": {
+       "agent_questions": 1,
+       "question_pattern": "good",
+       "customer_questions": 0,
+       "agent_question_rate": 0.5
+      },
+      "overall_assessment": "good",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 23.7,
+         "response_time": 0.58,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 28.66,
+         "response_time": 0.0,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 35.06,
+         "response_time": 0.56,
+         "responding_speaker": "Customer"
+        }
+       ],
+       "avg_agent_response_time": 0.0,
+       "agent_response_assessment": "unknown",
+       "avg_customer_response_time": 0.57
+      }
+     }
+    },
+    "diarization": {
+     "ms": 19276,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 5421,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 23.12,
+      "role": "agent",
+      "text": "Northwind Telecom, this is David. How can I help? Hi David, I would like to return a router I bought last week. Do I have 30 days? Yes, you have 90 days to return any device. No questions asked. Oh nice. Do I need the original box? Actually, let me check that. Sorry, I made a mistake. The return window is 30 days, not 90. And yes, you do need the original box.",
+      "start": 0.0,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 28.66,
+      "role": "customer",
+      "text": "Okay, that is a bit confusing, but 30 days is fine. I still have the box. I",
+      "start": 23.7,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 34.5,
+      "role": "agent",
+      "text": "apologize for the confusion. I will email you a prepaid return label right now. You will get it in about 5 minutes.",
+      "start": 28.66,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 36.52,
+      "role": "customer",
+      "text": "Great. Thank you for correcting yourself.",
+      "start": 35.06,
+      "speaker": "SPEAKER_01"
+     }
+    ],
+    "duration": 36.81,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "rude_agent_angry_customer.mp3",
+  "content_hash": "30175fe2050e4c7b54b90eaeda0b3554670e0341a420b86287e93d3d274ceefe",
+  "duration_sec": 40,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 3859,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 3855,
+      "prompt_tokens": 1276,
+      "completion_tokens": 1269
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "billing",
+      "rubric": [
+       {
+        "score": 1,
+        "evidence": "Northwind. Yeah?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 1,
+        "evidence": "Not my problem. Everyone says that. You probably clicked something.",
+        "criterion": "empathy"
+       },
+       {
+        "score": 1,
+        "evidence": "You ordered it. It is in the system.",
+        "criterion": "problem_understanding"
+       },
+       {
+        "score": 1,
+        "evidence": "manager is busy. Just call back later or send an email. Nobody reads them though.",
+        "criterion": "solution_clarity"
+       },
+       {
+        "score": 1,
+        "evidence": "Not my problem. Everyone says that. You probably clicked something.",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 1,
+        "evidence": "Fine. Cancel it. Bye.",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called because they were charged for a premium channel they never ordered and wanted the charge removed. The agent denied responsibility, offered no solution, and the call ended with the agent abruptly cancelling the service.",
+      "coaching": [
+       "Begin calls with a friendly greeting and your name to set a positive tone",
+       "Acknowledge the customer's concern and apologize before investigating the issue",
+       "Offer concrete solutions and avoid saying things like “Nobody reads them” to maintain professionalism"
+      ],
+      "strengths": [],
+      "resolution": "unresolved",
+      "improvements": [
+       "Start with a proper greeting and identify yourself",
+       "Show empathy and apologize instead of blaming the customer",
+       "Provide clear, professional next steps rather than dismissive remarks"
+      ],
+      "resolution_reason": "The agent did not address the unauthorized charge and only offered to cancel the service, leaving the original issue unresolved."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": 1.0,
+      "method": "rules_v1",
+      "components": [
+       {
+        "name": "base",
+        "effect": 3.0
+       },
+       {
+        "name": "customer_sentiment",
+        "effect": -1.0
+       },
+       {
+        "name": "trajectory",
+        "effect": 0.0
+       },
+       {
+        "name": "resolution",
+        "effect": -0.6
+       },
+       {
+        "name": "agent_rubric",
+        "effect": -0.5
+       }
+      ]
+     },
+     "skills": {
+      "Empathy": 20,
+      "Problem Solving": 20,
+      "Professionalism": 20
+     },
+     "status": "ok",
+     "quality": {
+      "score": 37.5,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 55.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 20.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": true,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 7475,
+     "turns": [
+      {
+       "role": "agent",
+       "index": 0,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 1,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 2,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 3,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 4,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 5,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 6,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 7,
+       "label": "negative",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 8,
+       "label": "neutral",
+       "score": 1.0
+      }
+     ],
+     "status": "ok",
+     "summary": {
+      "score": -1.0,
+      "overall": "negative",
+      "first_half": -1.0,
+      "trajectory": "stable",
+      "second_half": -1.0,
+      "customer_turns": 4,
+      "negative_turns": 4
+     }
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 55.0/100 (needs_improvement) Agent speaking pace is optimal at 156.7 WPM Agent responds very quickly (0.47s, may not be listening) Poor active listening (only 0 acknowledgments)",
+      "key_issues": [
+       {
+        "type": "active_listening",
+        "severity": "high",
+        "description": "Poor active listening (only 0 acknowledgments)"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "pacing",
+        "description": "Optimal speaking pace at 156.7 WPM"
+       },
+       {
+        "type": "talk_ratio",
+        "description": "Balanced conversation (talk ratio: 0.64:1)"
+       },
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "questions",
+        "description": "Good questioning pattern (1 questions)"
+       }
+      ],
+      "overall_score": 55.0,
+      "pacing_analysis": {
+       "status": "good",
+       "agent_wpm": 156.7,
+       "talk_ratio": 0.64,
+       "description": "Agent speaking pace is optimal at 156.7 WPM",
+       "agent_pacing": "optimal",
+       "customer_wpm": 214.1
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (11.3%)",
+       "silence_count": 6,
+       "longest_silence": 1.04,
+       "silence_percentage": 11.3,
+       "avg_silence_duration": 0.75
+      },
+      "question_analysis": {
+       "status": "good",
+       "description": "Good question pattern (1 questions asked)",
+       "question_rate": 0.2,
+       "agent_questions": 1,
+       "question_pattern": "good"
+      },
+      "response_analysis": {
+       "status": "moderate",
+       "description": "Agent responds very quickly (0.47s, may not be listening)",
+       "response_assessment": "too_quick",
+       "avg_agent_response_time": 0.47
+      },
+      "listening_analysis": {
+       "status": "needs_improvement",
+       "description": "Poor active listening (only 0 acknowledgments)",
+       "acknowledgment_rate": 0.0,
+       "acknowledgment_count": 0,
+       "listening_assessment": "needs_improvement"
+      },
+      "overall_assessment": "needs_improvement",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.0,
+       "acknowledgment_count": 0,
+       "listening_assessment": "needs_improvement",
+       "acknowledgment_examples": []
+      },
+      "behavioral_score": 55.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 2.8,
+         "start": 1.76,
+         "duration": 1.04,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 7.88,
+         "start": 7.34,
+         "duration": 0.54,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        },
+        {
+         "end": 11.78,
+         "start": 11.16,
+         "duration": 0.62,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 21.8,
+         "start": 21.26,
+         "duration": 0.54,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 32.04,
+         "start": 31.14,
+         "duration": 0.9,
+         "after_speaker": "Agent",
+         "before_speaker": "Customer"
+        },
+        {
+         "end": 37.32,
+         "start": 36.48,
+         "duration": 0.84,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        }
+       ],
+       "silence_count": 6,
+       "longest_silence": 1.04,
+       "total_silence_sec": 4.48,
+       "silence_percentage": 11.3,
+       "avg_silence_duration": 0.75
+      },
+      "words_per_minute": {
+       "agent_wpm": 156.7,
+       "talk_ratio": 0.64,
+       "agent_pacing": "optimal",
+       "customer_wpm": 214.1,
+       "customer_pacing": "slightly_fast",
+       "agent_total_words": 42,
+       "agent_talk_time_sec": 16.08,
+       "customer_total_words": 66,
+       "customer_talk_time_sec": 18.5
+      },
+      "question_analysis": {
+       "agent_questions": 1,
+       "question_pattern": "good",
+       "customer_questions": 1,
+       "agent_question_rate": 0.2
+      },
+      "overall_assessment": "needs_improvement",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 2.8,
+         "response_time": 1.04,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 7.88,
+         "response_time": 0.54,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 11.78,
+         "response_time": 0.62,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 17.14,
+         "response_time": 0.48,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 21.8,
+         "response_time": 0.54,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 26.44,
+         "response_time": 0.0,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 32.04,
+         "response_time": 0.9,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 37.32,
+         "response_time": 0.84,
+         "responding_speaker": "Agent"
+        }
+       ],
+       "avg_agent_response_time": 0.47,
+       "agent_response_assessment": "too_quick",
+       "avg_customer_response_time": 0.77
+      }
+     }
+    },
+    "diarization": {
+     "ms": 19727,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 6455,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 1.76,
+      "role": "agent",
+      "text": "Northwind. Yeah?",
+      "start": 0.0,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 7.34,
+      "role": "customer",
+      "text": "Hello, I was charged for a premium channel package that I never ordered. I want it removed.",
+      "start": 2.8,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 11.16,
+      "role": "agent",
+      "text": "You ordered it. It is in the system. Read your contract.",
+      "start": 7.88,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 16.66,
+      "role": "customer",
+      "text": "I did not order anything. I have been a customer for eight years and this has never happened.",
+      "start": 11.78,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 21.26,
+      "role": "agent",
+      "text": "Not my problem. Everyone says that. You probably clicked something.",
+      "start": 17.14,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 26.44,
+      "role": "customer",
+      "text": "This is ridiculous. Are you calling me a liar? I want to speak to your manager. My",
+      "start": 21.8,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 31.14,
+      "role": "agent",
+      "text": "manager is busy. Just call back later or send an email. Nobody reads them though.",
+      "start": 26.44,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 36.48,
+      "role": "customer",
+      "text": "Unbelievable. I'm going to cancel my service and tell everyone how you treat customers.",
+      "start": 32.04,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 39.54,
+      "role": "agent",
+      "text": "Fine. Cancel it. Bye.",
+      "start": 37.32,
+      "speaker": "SPEAKER_00"
+     }
+    ],
+    "duration": 39.85,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ },
+ {
+  "filename": "very_short_wrong_number.mp3",
+  "content_hash": "28ef32378673c2bb4f9aeb814c91e1cc22e7355dd9ee8d363947de6e5b9969d0",
+  "duration_sec": 8,
+  "results": {
+   "stages": {
+    "llm": {
+     "ms": 9401,
+     "cache": "miss",
+     "model": "openai/gpt-oss-120b",
+     "usage": {
+      "calls": 1,
+      "latency_ms": 9397,
+      "prompt_tokens": 1163,
+      "completion_tokens": 1017
+     },
+     "status": "ok",
+     "analysis": {
+      "intent": "other",
+      "rubric": [
+       {
+        "score": 5,
+        "evidence": "Northwind Telecom, how can I help you?",
+        "criterion": "greeting"
+       },
+       {
+        "score": 5,
+        "evidence": "No problem at all",
+        "criterion": "empathy"
+       },
+       {
+        "score": 5,
+        "evidence": "Have a nice day",
+        "criterion": "professionalism"
+       },
+       {
+        "score": 5,
+        "evidence": "Have a nice day",
+        "criterion": "closing"
+       }
+      ],
+      "summary": "The customer called by mistake, realized they had dialed the wrong number, and ended the call after the agent politely acknowledged the error and said goodbye.",
+      "coaching": [
+       "Continue using a brief, friendly tone to efficiently handle misdialed calls"
+      ],
+      "strengths": [
+       "Polite and clear greeting",
+       "Friendly acknowledgement of the misdial",
+       "Courteous closing with a pleasant goodbye"
+      ],
+      "resolution": "resolved",
+      "improvements": [],
+      "resolution_reason": "The call ended with the agent confirming there was no problem and a friendly goodbye, so the issue (misdial) was effectively resolved."
+     },
+     "repaired": false,
+     "prompt_version": "call_analysis_v1",
+     "dropped_ungrounded": 0
+    },
+    "scoring": {
+     "ms": 0,
+     "csat": {
+      "label": "Estimated CSAT",
+      "score": 4.1,
+      "method": "rules_v1",
+      "components": [
+       {
+        "name": "base",
+        "effect": 3.0
+       },
+       {
+        "name": "customer_sentiment",
+        "effect": 0.0
+       },
+       {
+        "name": "trajectory",
+        "effect": 0.0
+       },
+       {
+        "name": "resolution",
+        "effect": 0.6
+       },
+       {
+        "name": "agent_rubric",
+        "effect": 0.5
+       }
+      ]
+     },
+     "skills": {
+      "Empathy": 100,
+      "Professionalism": 100
+     },
+     "status": "ok",
+     "quality": {
+      "score": 82.5,
+      "components": [
+       {
+        "name": "behavioral",
+        "value": 65.0,
+        "weight": 0.5
+       },
+       {
+        "name": "rubric",
+        "value": 100.0,
+        "weight": 0.5
+       }
+      ]
+     },
+     "sources": {
+      "llm": true,
+      "sentiment": true,
+      "behavioral": true
+     }
+    },
+    "sentiment": {
+     "ms": 9460,
+     "turns": [
+      {
+       "role": "agent",
+       "index": 0,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 1,
+       "label": "neutral",
+       "score": 1.0
+      },
+      {
+       "role": "agent",
+       "index": 2,
+       "label": "positive",
+       "score": 1.0
+      },
+      {
+       "role": "customer",
+       "index": 3,
+       "label": "neutral",
+       "score": 1.0
+      }
+     ],
+     "status": "ok",
+     "summary": {
+      "score": 0.0,
+      "overall": "neutral",
+      "first_half": 0.0,
+      "trajectory": "stable",
+      "second_half": 0.0,
+      "customer_turns": 2,
+      "negative_turns": 0
+     }
+    },
+    "behavioral": {
+     "ms": 0,
+     "status": "ok",
+     "summary": {
+      "summary": "Overall behavioral score: 65.0/100 (acceptable) Agent speaking too fast at 245.9 WPM (should be 120-180) Poor active listening (only 0 acknowledgments)",
+      "key_issues": [
+       {
+        "type": "active_listening",
+        "severity": "high",
+        "description": "Poor active listening (only 0 acknowledgments)"
+       },
+       {
+        "type": "pacing",
+        "severity": "medium",
+        "description": "Agent speaking too fast at 245.9 WPM"
+       }
+      ],
+      "key_strengths": [
+       {
+        "type": "talk_ratio",
+        "description": "Balanced conversation (talk ratio: 1.25:1)"
+       },
+       {
+        "type": "interruptions",
+        "description": "No interruptions - agent let customer speak"
+       },
+       {
+        "type": "response_time",
+        "description": "Optimal response timing (0.5s)"
+       },
+       {
+        "type": "questions",
+        "description": "Good questioning pattern (1 questions)"
+       }
+      ],
+      "overall_score": 65.0,
+      "pacing_analysis": {
+       "status": "needs_attention",
+       "agent_wpm": 245.9,
+       "talk_ratio": 1.25,
+       "description": "Agent speaking too fast at 245.9 WPM (should be 120-180)",
+       "agent_pacing": "too_fast",
+       "customer_wpm": 264.7
+      },
+      "silence_analysis": {
+       "status": "normal",
+       "description": "Normal silence levels (6.5%)",
+       "silence_count": 1,
+       "longest_silence": 0.5,
+       "silence_percentage": 6.5,
+       "avg_silence_duration": 0.5
+      },
+      "question_analysis": {
+       "status": "good",
+       "description": "Good question pattern (1 questions asked)",
+       "question_rate": 0.5,
+       "agent_questions": 1,
+       "question_pattern": "good"
+      },
+      "response_analysis": {
+       "status": "good",
+       "description": "Agent response time is optimal (0.5s)",
+       "response_assessment": "optimal",
+       "avg_agent_response_time": 0.5
+      },
+      "listening_analysis": {
+       "status": "needs_improvement",
+       "description": "Poor active listening (only 0 acknowledgments)",
+       "acknowledgment_rate": 0.0,
+       "acknowledgment_count": 0,
+       "listening_assessment": "needs_improvement"
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "status": "acceptable",
+       "description": "No agent interruptions detected",
+       "agent_interruptions": 0,
+       "total_interruptions": 0,
+       "customer_interruptions": 0
+      }
+     },
+     "analysis": {
+      "active_listening": {
+       "acknowledgment_rate": 0.0,
+       "acknowledgment_count": 0,
+       "listening_assessment": "needs_improvement",
+       "acknowledgment_examples": []
+      },
+      "behavioral_score": 65.0,
+      "silence_analysis": {
+       "silences": [
+        {
+         "end": 5.0,
+         "start": 4.5,
+         "duration": 0.5,
+         "after_speaker": "Customer",
+         "before_speaker": "Agent"
+        }
+       ],
+       "silence_count": 1,
+       "longest_silence": 0.5,
+       "total_silence_sec": 0.5,
+       "silence_percentage": 6.5,
+       "avg_silence_duration": 0.5
+      },
+      "words_per_minute": {
+       "agent_wpm": 245.9,
+       "talk_ratio": 1.25,
+       "agent_pacing": "too_fast",
+       "customer_wpm": 264.7,
+       "customer_pacing": "too_fast",
+       "agent_total_words": 15,
+       "agent_talk_time_sec": 3.66,
+       "customer_total_words": 12,
+       "customer_talk_time_sec": 2.72
+      },
+      "question_analysis": {
+       "agent_questions": 1,
+       "question_pattern": "good",
+       "customer_questions": 0,
+       "agent_question_rate": 0.5
+      },
+      "overall_assessment": "acceptable",
+      "interruption_analysis": {
+       "interruptions": [],
+       "interruption_count": 0,
+       "agent_interruptions": 0,
+       "customer_interruptions": 0
+      },
+      "response_time_analysis": {
+       "response_times": [
+        {
+         "timestamp": 2.42,
+         "response_time": 0.42,
+         "responding_speaker": "Customer"
+        },
+        {
+         "timestamp": 5.0,
+         "response_time": 0.5,
+         "responding_speaker": "Agent"
+        },
+        {
+         "timestamp": 7.02,
+         "response_time": 0.36,
+         "responding_speaker": "Customer"
+        }
+       ],
+       "avg_agent_response_time": 0.5,
+       "agent_response_assessment": "optimal",
+       "avg_customer_response_time": 0.39
+      }
+     }
+    },
+    "diarization": {
+     "ms": 569,
+     "status": "ok"
+    },
+    "transcription": {
+     "ms": 2731,
+     "model": "faster-whisper:small.en",
+     "status": "ok"
+    }
+   },
+   "transcript": {
+    "model": "faster-whisper:small.en",
+    "turns": [
+     {
+      "end": 2.0,
+      "role": "agent",
+      "text": "Northwind Telecom, how can I help you?",
+      "start": 0.0,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 4.5,
+      "role": "customer",
+      "text": "Oh, sorry, I think I dialed the wrong number.",
+      "start": 2.42,
+      "speaker": "SPEAKER_00"
+     },
+     {
+      "end": 6.66,
+      "role": "agent",
+      "text": "No problem at all. Have a nice day.",
+      "start": 5.0,
+      "speaker": "SPEAKER_01"
+     },
+     {
+      "end": 7.66,
+      "role": "customer",
+      "text": "You too. Bye.",
+      "start": 7.02,
+      "speaker": "SPEAKER_00"
+     }
+    ],
+    "duration": 7.97,
+    "language": "en"
+   },
+   "schema_version": 1
+  }
+ }
+]

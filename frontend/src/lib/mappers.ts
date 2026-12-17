@@ -28,8 +28,23 @@ export function mapCall(c: any): CallRow {
 export function mapCallDetail(c: any): CallDetail {
   const stages = c.results?.stages ?? {};
   const llm = stages.llm?.analysis ?? {};
+  const sent = stages.sentiment?.summary ?? {};
+  const beh = stages.behavioral?.analysis ?? {};
+  const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const trajectory = ["improved", "stable", "worsened"].includes(sent.trajectory) ? sent.trajectory : null;
   return {
     ...mapCall(c),
+    kpis: {
+      trajectory,
+      customerStart: num(sent.first_half),
+      customerEnd: num(sent.second_half),
+      talkRatio: num(beh.words_per_minute?.talk_ratio),
+      agentWpm: num(beh.words_per_minute?.agent_wpm),
+      longestSilence: num(beh.silence_analysis?.longest_silence),
+      silencePercent: num(beh.silence_analysis?.silence_percentage),
+      agentInterruptions: num(beh.interruption_analysis?.agent_interruptions),
+      customerInterruptions: num(beh.interruption_analysis?.customer_interruptions),
+    },
     originalFilename: c.original_filename ?? "",
     errorMessage: c.error_message ?? "",
     summary: llm.summary ?? c.summary ?? null,

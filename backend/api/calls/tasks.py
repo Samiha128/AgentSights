@@ -8,6 +8,8 @@ from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 from django.utils import timezone
 
+from ai.progress import ProgressTracker
+
 from . import pipeline, services
 from .models import Call
 
@@ -43,7 +45,8 @@ def analyze_call_task(self, call_id: int):
     try:
         path = call.audio_file.path
         duration = pipeline.probe_audio(path)
-        results = pipeline.analyze(path, duration)
+        tracker = ProgressTracker(save=lambda snap: services.save_progress(call_id, snap))
+        results = pipeline.analyze(path, duration, tracker)
         services.complete(call_id, duration, results)
         return "completed"
 

@@ -1,3 +1,5 @@
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import serializers
 
 from .models import Call
@@ -61,9 +63,29 @@ class CallDetailSerializer(CallSerializer):
 
 
 class CallStatusSerializer(serializers.ModelSerializer):
-    """Tiny payload for polling: the frontend asks every few seconds, so it must be cheap and reveal nothing else."""
+    """Small payload for polling: the frontend asks every few seconds, so it must be cheap and reveal nothing else."""
+
+    progress = serializers.SerializerMethodField()
 
     class Meta:
         model = Call
-        fields = ("id", "status", "error_message", "updated_at")
+        fields = ("id", "status", "error_message", "updated_at", "progress")
         read_only_fields = fields
+
+    def get_progress(self, obj):
+        now = timezone.now()
+        snap = obj.progress or {}
+
+        def seconds_since(when):
+            return None if when is None else max(0, int((now - when).total_seconds()))
+
+        stage_started = parse_datetime(snap["stage_started_at"]) if snap.get("stage_started_at") else None
+        processing = obj.status == Call.Status.PROCESSING
+        return {
+            "total_elapsed_sec": seconds_since(obj.started_at) if processing else None,
+            "stage_elapsed_sec": seconds_since(stage_started) if processing and snap.get("current") else None,
+            "current": snap.get("current"),
+            "phase": snap.get("phase"),  # e.g. loading_model / transcribing
+            "steps": snap.get("steps") or [],
+            "waiting_for_worker": obj.status == Call.Status.PENDING,  # pending = no worker has picked it up yet
+        }

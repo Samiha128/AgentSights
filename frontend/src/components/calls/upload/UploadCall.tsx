@@ -8,6 +8,7 @@ import DropZone from "./DropZone";
 import FileListItem, { UploadedFile } from "./FileListItem";
 import UploadStats from "./UploadStats";
 import UploadTips from "./UploadTips";
+import SampleCalls from "./SampleCalls";
 
 const formatFileSize = (bytes: number): string => {
   if (bytes === 0) return "0 Bytes";
@@ -166,12 +167,6 @@ export default function UploadCall() {
         eyebrow="New analysis"
         title="Upload call recording"
         subtitle="Upload your call recordings for AI analysis and performance insights."
-        action={
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] text-slate-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Local demo · no backend
-          </div>
-        }
       />
 
       <UploadStats />
@@ -236,6 +231,8 @@ export default function UploadCall() {
           )}
         </div>
       )}
+
+      <SampleCalls />
 
       <UploadTips />
     </div>

@@ -43,6 +43,16 @@ export interface Report {
   rating?: string;
   aiGenerated?: boolean;
   weeklyScores?: WeeklyScore[];
+  // Business KPIs (null / missing when the period had no data for them, or the report is older than these KPIs)
+  resolutionRate?: number | null;
+  resolvedCalls?: number;
+  unresolvedCalls?: number;
+  sentimentShift?: { improved: number; stable: number; worsened: number; tracked: number };
+  avgTalkRatio?: number | null;
+  avgLongestSilence?: number | null;
+  interruptionsPerCall?: number | null;
+  scoreDistribution?: { excellent: number; good: number; needsWork: number };
+  callsToReview?: { callId: number | null; date: string; score: number | null; reasons: string[] }[];
 }
 
 interface ReportListItemProps {

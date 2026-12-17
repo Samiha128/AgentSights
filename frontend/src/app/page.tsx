@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ArchitectureSection from "@/components/landing/Architecture";
 import {
   Sparkles,
   ArrowRight,
@@ -79,6 +80,7 @@ export default function LandingPage() {
             {[
               { label: "Home", href: "#home", active: true },
               { label: "Features", href: "#features" },
+              { label: "Architecture", href: "#architecture" },
               { label: "Benefits", href: "#benefits" },
               { label: "About", href: "#about" },
               { label: "Contact", href: "#contact" },
@@ -396,21 +398,16 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* ===================== TRUSTED BY ===================== */}
+          {/* ===================== WHAT THIS IS ===================== */}
           <div className="relative mx-auto max-w-[1320px] px-5 pb-16 sm:px-8">
             <div className="flex items-center gap-5">
               <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
-              <p className="text-[13px] text-slate-400">Trusted by forward-thinking companies</p>
+              <p className="text-[13px] text-slate-400">A portfolio project, built end to end</p>
               <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
             </div>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-6 opacity-60">
-              {["Acme", "Globex", "Initech", "Stark Industries", "Wayne Enterprises"].map((c) => (
-                <span key={c} className="flex items-center gap-2 text-[16px] font-semibold text-slate-300">
-                  <span className="grid h-6 w-6 place-items-center rounded-full border border-slate-500/60">
-                    <span className="h-2 w-2 rounded-full bg-slate-400" />
-                  </span>
-                  {c}
-                </span>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-[14px] font-medium text-slate-300">
+              {["Django + DRF", "Celery + Redis", "Whisper + pyannote", "LLM analysis", "Next.js 16", "Docker Compose"].map((c) => (
+                <span key={c} className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5">{c}</span>
               ))}
             </div>
           </div>
@@ -489,6 +486,8 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        <ArchitectureSection />
 
         {/* ===================== BENEFITS ===================== */}
         <section id="benefits" className="relative border-t border-white/[0.06] py-24">
@@ -590,7 +589,7 @@ export default function LandingPage() {
       {/* ===================== FOOTER ===================== */}
       <footer id="about" className="border-t border-white/[0.06] bg-[#060914] py-16">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>
               <Wordmark />
               <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-slate-400">
@@ -598,16 +597,15 @@ export default function LandingPage() {
               </p>
             </div>
             {[
-              { title: "Product", links: ["Features", "Benefits", "How It Works", "Pricing"] },
-              { title: "Company", links: ["About", "Careers", "Privacy", "Terms"] },
-              { title: "Resources", links: ["Blog", "Case Studies", "Documentation", "Contact"] },
+              { title: "Explore", links: [["Features", "#features"], ["How it works", "#product"], ["Architecture", "#architecture"], ["Benefits", "#benefits"]] },
+              { title: "Demo", links: [["Log in", "/login"]] },
             ].map((col) => (
               <div key={col.title}>
                 <h4 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-slate-500">{col.title}</h4>
                 <ul className="mt-4 space-y-3 text-[14px] text-slate-400">
-                  {col.links.map((l) => (
+                  {col.links.map(([l, href]) => (
                     <li key={l}>
-                      <a href="#" className="transition-colors hover:text-white">{l}</a>
+                      <Link href={href} className="transition-colors hover:text-white">{l}</Link>
                     </li>
                   ))}
                 </ul>
@@ -616,12 +614,7 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-7 sm:flex-row">
-            <p className="text-[13px] text-slate-500">© 2026 AgentSights. All rights reserved.</p>
-            <div className="flex gap-6 text-[13px] text-slate-400">
-              <a href="#!" className="transition-colors hover:text-white">Twitter</a>
-              <a href="#!" className="transition-colors hover:text-white">LinkedIn</a>
-              <a href="#!" className="transition-colors hover:text-white">Discord</a>
-            </div>
+            <p className="text-[13px] text-slate-500">AgentSights, a portfolio project. Demo data only.</p>
           </div>
         </div>
       </footer>

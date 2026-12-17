@@ -12,6 +12,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from . import demo
 from .models import Call
 from .permissions import IsAgent
 from .selectors import calls_visible_to
@@ -46,6 +47,14 @@ class UploadCallView(APIView):
         existing = self._find_existing(request.user, digest)
         if existing:
             return self._duplicate(existing)
+
+        if settings.DEMO_MODE:
+            entry = demo.load_fixture().get(digest)
+            if entry is None:
+                return Response({"error": "Demo mode: only the sample calls can be analysed. Use the sample calls on this page."},
+                                status=status.HTTP_400_BAD_REQUEST)
+            call = demo.create_demo_call(request.user, entry, filename=upload.name, file_size=upload.size)
+            return Response(CallSerializer(call).data, status=status.HTTP_202_ACCEPTED)
 
         call = Call(
             agent=request.user,

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CalendarDays, Clock3, Gauge, Phone, Quote, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays, Clock3, Gauge, Headphones, Phone, Quote, Sparkles } from "lucide-react";
 import { Badge, CSATBadge, Modal } from "@/components/ui";
 import { callsApi } from "@/lib/api";
 import { errorMessage, formatDuration, mapCallDetail } from "@/lib/mappers";
 import type { CallDetail } from "@/lib/types";
+import CallKpis from "./CallKpis";
 
 interface CallDetailModalProps {
   callId: number;
@@ -45,6 +46,92 @@ function List({ title, items }: { title: string; items: string[] }) {
           <li key={i}>• {item}</li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Sample recordings ship with the frontend in /public/samples. A call whose original file name matches one
+ * of them (the demo calls do) can be played here, so a visitor can LISTEN and then compare with the results.
+ * Calls without a matching file simply show no player.
+ */
+function sampleAudioUrl(filename: string): string | null {
+  const base = filename.split(/[\\/]/).pop() ?? "";
+  if (!base) return null;
+  return `/samples/${encodeURIComponent(base.replace(/\.[a-z0-9]+$/i, ".mp3"))}`;
+}
+
+function clock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function AudioWithTranscript({ src, turns }: { src: string; turns: CallDetail["turns"] }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [now, setNow] = useState(0);
+  const [missing, setMissing] = useState(false);
+  const timed = !missing && turns.length > 0 && turns.every((t) => typeof t.start === "number");
+  const activeIndex = timed ? turns.findIndex((t) => now >= (t.start as number) && now < (t.end as number)) : -1;
+
+  const seek = (t: number) => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.currentTime = t;
+    void el.play().catch(() => undefined);
+  };
+
+  return (
+    <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
+      <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-white">
+        <Headphones className="h-4 w-4 text-[#a5b4fc]" />
+        Listen and compare
+      </h3>
+      <p className="mb-3 text-[12px] text-slate-500">
+        Press play and read along. Click a line to jump to it, then check the sentiment, rubric and coaching above against what you hear.
+      </p>
+      {missing && <p className="mb-2 text-[12px] text-amber-300/80">The audio file for this call is not available here, showing the transcript only.</p>}
+      {!missing && <audio
+        ref={audioRef}
+        src={src}
+        controls
+        preload="metadata"
+        className="w-full"
+        onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
+        onError={() => setMissing(true)}
+      />}
+      {turns.length > 0 && (
+        <ul className="mt-4 max-h-64 space-y-1.5 overflow-y-auto pr-1 text-[13px]">
+          {turns.map((turn, i) => {
+            const active = i === activeIndex;
+            const body = (
+              <>
+                <span className={`mr-2 text-[11px] font-semibold uppercase ${turn.role === "customer" ? "text-amber-300" : "text-sky-300"}`}>
+                  {turn.role}
+                </span>
+                {timed && <span className="mr-2 text-[11px] tabular-nums text-slate-600">{clock(turn.start as number)}</span>}
+                {turn.text}
+              </>
+            );
+            return (
+              <li key={i}>
+                {timed ? (
+                  <button
+                    type="button"
+                    onClick={() => seek(turn.start as number)}
+                    className={`w-full rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                      active ? "bg-[#7c5cfc]/15 text-white ring-1 ring-[#8b85ff]/30" : "text-slate-400 hover:bg-white/[0.04]"
+                    }`}
+                  >
+                    {body}
+                  </button>
+                ) : (
+                  <p className="px-2.5 py-1.5 text-slate-400">{body}</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -132,6 +219,8 @@ export default function CallDetailModal({ callId, onClose }: CallDetailModalProp
             </p>
           </div>
 
+          <CallKpis kpis={call.kpis} />
+
           <div className="grid gap-3 sm:grid-cols-3">
             <List title="Strengths" items={call.strengths} />
             <List title="To improve" items={call.improvements} />
@@ -158,20 +247,24 @@ export default function CallDetailModal({ callId, onClose }: CallDetailModalProp
             </div>
           )}
 
-          {call.turns.length > 0 && (
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
-              <h3 className="mb-3 text-sm font-semibold text-white">Transcript</h3>
-              <ul className="max-h-60 space-y-2 overflow-y-auto pr-1 text-[13px]">
-                {call.turns.map((turn, i) => (
-                  <li key={i} className="text-slate-400">
-                    <span className={`mr-2 text-[11px] font-semibold uppercase ${turn.role === "customer" ? "text-amber-300" : "text-sky-300"}`}>
-                      {turn.role}
-                    </span>
-                    {turn.text}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {sampleAudioUrl(call.originalFilename) ? (
+            <AudioWithTranscript src={sampleAudioUrl(call.originalFilename) as string} turns={call.turns} />
+          ) : (
+            call.turns.length > 0 && (
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
+                <h3 className="mb-3 text-sm font-semibold text-white">Transcript</h3>
+                <ul className="max-h-60 space-y-2 overflow-y-auto pr-1 text-[13px]">
+                  {call.turns.map((turn, i) => (
+                    <li key={i} className="text-slate-400">
+                      <span className={`mr-2 text-[11px] font-semibold uppercase ${turn.role === "customer" ? "text-amber-300" : "text-sky-300"}`}>
+                        {turn.role}
+                      </span>
+                      {turn.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
           )}
 
           <div className="flex items-center gap-2 text-[12px] text-slate-500">

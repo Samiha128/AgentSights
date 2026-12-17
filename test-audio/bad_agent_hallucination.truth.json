@@ -1,0 +1,72 @@
+{
+  "duration": 85.01,
+  "notes": "Deliberately BAD call for testing. The agent invents policies and facts (hallucination), contradicts itself, shows no empathy, interrupts, never verifies the account, and ends with a false promise. Expected: low quality score, negative customer sentiment, unresolved, coaching about verifying facts and empathy.",
+  "turns": [
+    {
+      "speaker": "agent",
+      "start": 0.0,
+      "end": 2.85,
+      "text": "Northwind Telecom. What do you want."
+    },
+    {
+      "speaker": "customer",
+      "start": 3.45,
+      "end": 12.54,
+      "text": "Hi. I am travelling to Spain next week and I want to know if my mobile plan includes roaming, because last year I got a huge bill."
+    },
+    {
+      "speaker": "agent",
+      "start": 13.14,
+      "end": 23.05,
+      "text": "Yes, all our plans include free roaming in one hundred and ninety countries, plus free satellite internet on cruise ships. It is guaranteed by European law."
+    },
+    {
+      "speaker": "customer",
+      "start": 23.65,
+      "end": 29.91,
+      "text": "Really? That is not what the website says. Are you sure? I have the basic plan."
+    },
+    {
+      "speaker": "agent",
+      "start": 29.31,
+      "end": 38.09,
+      "text": "I am sure. Actually, no, the basic plan does not have roaming. But it does, after the first month. Do not worry about it."
+    },
+    {
+      "speaker": "customer",
+      "start": 38.69,
+      "end": 45.28,
+      "text": "I do not understand. Does it include roaming or not? I need a clear answer before I travel."
+    },
+    {
+      "speaker": "agent",
+      "start": 45.88,
+      "end": 54.61,
+      "text": "I just told you. Our system shows nothing wrong. You will not be charged more than five dollars, that is our policy since twenty ten."
+    },
+    {
+      "speaker": "customer",
+      "start": 55.21,
+      "end": 62.22,
+      "text": "You have not even checked my account. Last year I was charged two hundred euros and nobody warned me."
+    },
+    {
+      "speaker": "agent",
+      "start": 62.82,
+      "end": 72.68,
+      "text": "That cannot be true. We never charge that much. Anyway, I have another customer waiting, so I will close the ticket and a manager will call you in ten minutes."
+    },
+    {
+      "speaker": "customer",
+      "start": 73.28,
+      "end": 80.2,
+      "text": "This is unacceptable. I want a written confirmation and I want to speak with a supervisor right now."
+    },
+    {
+      "speaker": "agent",
+      "start": 80.8,
+      "end": 84.41,
+      "text": "A supervisor will definitely call you today. Goodbye."
+    }
+  ]
+}

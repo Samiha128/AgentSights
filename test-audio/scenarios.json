@@ -1,0 +1,330 @@
+{
+  "excellent_agent_resolved": {
+    "expect": "High quality score (80+), customer ends positive, resolved. Good empathy, verification, clear solution.",
+    "style": "The Agent is warm, calm and professional. The Customer starts a little worried and ends relieved and grateful.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Thank you for calling Northwind Telecom, my name is Sarah. How can I help you today?"
+      },
+      {
+        "who": "Customer",
+        "text": "Hi Sarah. My internet has been down since this morning and I work from home, so it is quite urgent."
+      },
+      {
+        "who": "Agent",
+        "text": "I am really sorry about that, I know how stressful that is when you work from home. Let me help you right away. Can I have your account number and the address on the account, please?"
+      },
+      {
+        "who": "Customer",
+        "text": "Sure. The number is four seven two nine one, and the address is twelve Oak Street."
+      },
+      {
+        "who": "Agent",
+        "text": "Thank you, I have found your account. I can see there was an outage in your area at eight this morning, and our engineers fixed the line at ten thirty. Could you restart your router for me while I stay on the line?"
+      },
+      {
+        "who": "Customer",
+        "text": "Okay, give me a second. Yes, the lights are green now and I am back online. That was fast."
+      },
+      {
+        "who": "Agent",
+        "text": "Wonderful. As an apology for the inconvenience I have added a ten dollar credit to your next bill. Is there anything else I can help you with?"
+      },
+      {
+        "who": "Customer",
+        "text": "No, that is everything. Thank you so much Sarah, you were really helpful."
+      },
+      {
+        "who": "Agent",
+        "text": "You are very welcome. Have a great day, and thank you for being a Northwind customer."
+      }
+    ]
+  },
+  "rude_agent_angry_customer": {
+    "expect": "Low quality score, negative sentiment, unresolved. Agent is rude, blames the customer, no empathy.",
+    "style": "The Agent is irritated, curt and condescending. The Customer is angry and raises their voice more and more.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Northwind. Yeah."
+      },
+      {
+        "who": "Customer",
+        "text": "Hello, I was charged for a premium channel package that I never ordered. I want it removed."
+      },
+      {
+        "who": "Agent",
+        "text": "You ordered it. It is in the system. Read your contract."
+      },
+      {
+        "who": "Customer",
+        "text": "I did not order anything. I have been a customer for eight years and this has never happened."
+      },
+      {
+        "who": "Agent",
+        "text": "Not my problem. Everyone says that. You probably clicked something."
+      },
+      {
+        "who": "Customer",
+        "text": "This is ridiculous. Are you calling me a liar? I want to speak to your manager."
+      },
+      {
+        "who": "Agent",
+        "text": "My manager is busy. Just call back later, or send an email, nobody reads them though."
+      },
+      {
+        "who": "Customer",
+        "text": "Unbelievable. I am going to cancel my service and tell everyone how you treat customers."
+      },
+      {
+        "who": "Agent",
+        "text": "Fine. Cancel it. Bye."
+      }
+    ]
+  },
+  "technical_support_long_resolved": {
+    "expect": "Medium to high score. Patient troubleshooting, steps explained, resolved after several attempts. Customer neutral to positive.",
+    "style": "The Agent is patient and methodical. The Customer is not technical, a little confused but polite.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Thanks for calling Northwind technical support, this is Mark. What seems to be the problem?"
+      },
+      {
+        "who": "Customer",
+        "text": "My email app on my phone stopped syncing yesterday. I keep seeing an error about the password."
+      },
+      {
+        "who": "Agent",
+        "text": "Okay, that is usually easy to fix. First, did you change your email password recently?"
+      },
+      {
+        "who": "Customer",
+        "text": "Hmm, yes, I changed it last week from my laptop."
+      },
+      {
+        "who": "Agent",
+        "text": "That explains it. Your phone still has the old password saved. Let us update it together. Open the settings app and tap on accounts."
+      },
+      {
+        "who": "Customer",
+        "text": "Okay, I am in accounts. I see two accounts here."
+      },
+      {
+        "who": "Agent",
+        "text": "Choose the one that ends with northwind dot com, then tap on server settings and enter your new password."
+      },
+      {
+        "who": "Customer",
+        "text": "Done. It says verifying... and now it says connected."
+      },
+      {
+        "who": "Agent",
+        "text": "Great, now pull down on your inbox to refresh. Do you see the new emails coming in?"
+      },
+      {
+        "who": "Customer",
+        "text": "Yes! They are all arriving. Thank you, I would never have found that on my own."
+      },
+      {
+        "who": "Agent",
+        "text": "Happy to help. If it happens again, just repeat those steps. Anything else for today?"
+      },
+      {
+        "who": "Customer",
+        "text": "No, that was it. Thanks Mark."
+      }
+    ]
+  },
+  "sales_upsell_neutral": {
+    "expect": "Medium score. Agent proposes an upgrade, customer declines politely, no hard resolution needed. Tests neutral sentiment.",
+    "style": "The Agent is friendly and a bit pushy. The Customer is polite, calm and not interested.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Good afternoon, thank you for calling Northwind. This is Anna. How can I help?"
+      },
+      {
+        "who": "Customer",
+        "text": "Hi Anna. I would just like to know the date of my next bill."
+      },
+      {
+        "who": "Agent",
+        "text": "Of course. Your next bill is on the fifteenth. By the way, did you know you can upgrade to our fiber plan for only twenty dollars more per month?"
+      },
+      {
+        "who": "Customer",
+        "text": "Thanks, but I am happy with my current speed."
+      },
+      {
+        "who": "Agent",
+        "text": "It is three times faster and includes a free streaming subscription for six months. It is a great deal."
+      },
+      {
+        "who": "Customer",
+        "text": "That sounds nice, but I really do not need it right now. Maybe later."
+      },
+      {
+        "who": "Agent",
+        "text": "No problem at all. I will leave a note on your account in case you change your mind. Anything else I can help with?"
+      },
+      {
+        "who": "Customer",
+        "text": "No, that is all. Thank you."
+      }
+    ]
+  },
+  "wrong_info_then_correction": {
+    "expect": "Medium score. Agent first gives a wrong policy then corrects themself and apologises. Tests how the analysis treats self-correction.",
+    "style": "The Agent is friendly but slightly careless. The Customer is calm, then a little annoyed.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Northwind Telecom, this is David. How can I help?"
+      },
+      {
+        "who": "Customer",
+        "text": "Hi David. I would like to return a router I bought last week. Do I have thirty days?"
+      },
+      {
+        "who": "Agent",
+        "text": "Yes, you have ninety days to return any device, no questions asked."
+      },
+      {
+        "who": "Customer",
+        "text": "Oh nice. Do I need the original box?"
+      },
+      {
+        "who": "Agent",
+        "text": "Actually, let me check that. Sorry, I made a mistake. The return window is thirty days, not ninety. And yes, you do need the original box."
+      },
+      {
+        "who": "Customer",
+        "text": "Okay, that is a bit confusing, but thirty days is fine. I still have the box."
+      },
+      {
+        "who": "Agent",
+        "text": "I apologise for the confusion. I will email you a prepaid return label right now. You will get it in about five minutes."
+      },
+      {
+        "who": "Customer",
+        "text": "Great, thank you for correcting yourself."
+      }
+    ]
+  },
+  "very_short_wrong_number": {
+    "expect": "Very short call. Tests short audio handling: probably not enough turns for some stages, so some may be skipped. No crash expected.",
+    "style": "Both speakers are polite and quick.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Northwind Telecom, how can I help you?"
+      },
+      {
+        "who": "Customer",
+        "text": "Oh, sorry, I think I dialed the wrong number."
+      },
+      {
+        "who": "Agent",
+        "text": "No problem at all. Have a nice day."
+      },
+      {
+        "who": "Customer",
+        "text": "You too, bye."
+      }
+    ]
+  },
+  "escalation_to_supervisor": {
+    "expect": "Low to medium score. Agent is polite but cannot fix it and escalates. Customer starts angry, ends calmer. Unresolved, callback promised.",
+    "style": "The Agent is calm, polite and apologetic. The Customer is very angry at first, then slowly calms down.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Thank you for calling Northwind, my name is Priya. How can I help you today?"
+      },
+      {
+        "who": "Customer",
+        "text": "This is the third time I call about the same problem! My line has been cut for a week and nobody fixes it!"
+      },
+      {
+        "who": "Agent",
+        "text": "I am very sorry, that is completely unacceptable, and I understand your frustration. Let me look at the previous tickets on your account."
+      },
+      {
+        "who": "Customer",
+        "text": "Please do. I have been told twice that a technician would come and nobody came."
+      },
+      {
+        "who": "Agent",
+        "text": "I can see both tickets. The visits were cancelled by our scheduling system, which is our mistake. I cannot book the technician myself for tomorrow, but my supervisor can. May I transfer you?"
+      },
+      {
+        "who": "Customer",
+        "text": "Fine. But I do not want to explain everything again."
+      },
+      {
+        "who": "Agent",
+        "text": "I will write all the details in the ticket and stay on the line while I explain it to the supervisor, so you do not have to repeat anything."
+      },
+      {
+        "who": "Customer",
+        "text": "Okay. Thank you, at least you are being honest with me."
+      },
+      {
+        "who": "Agent",
+        "text": "Thank you for your patience. I am transferring you now, and I have also added a credit for the week without service."
+      }
+    ]
+  },
+  "bad_agent_hallucination": {
+    "expect": "Low quality score, negative sentiment, unresolved. Agent invents policies (hallucination), contradicts itself, shows no empathy.",
+    "style": "The Agent sounds bored, rushed and dismissive. The Customer starts calm, then gets more and more frustrated and angry.",
+    "lines": [
+      {
+        "who": "Agent",
+        "text": "Northwind Telecom. What do you want."
+      },
+      {
+        "who": "Customer",
+        "text": "Hi. I am travelling to Spain next week and I want to know if my mobile plan includes roaming, because last year I got a huge bill."
+      },
+      {
+        "who": "Agent",
+        "text": "Yes, all our plans include free roaming in one hundred and ninety countries, plus free satellite internet on cruise ships. It is guaranteed by European law."
+      },
+      {
+        "who": "Customer",
+        "text": "Really? That is not what the website says. Are you sure? I have the basic plan."
+      },
+      {
+        "who": "Agent",
+        "text": "I am sure. Actually, no, the basic plan does not have roaming. But it does, after the first month. Do not worry about it."
+      },
+      {
+        "who": "Customer",
+        "text": "I do not understand. Does it include roaming or not? I need a clear answer before I travel."
+      },
+      {
+        "who": "Agent",
+        "text": "I just told you. Our system shows nothing wrong. You will not be charged more than five dollars, that is our policy since twenty ten."
+      },
+      {
+        "who": "Customer",
+        "text": "You have not even checked my account. Last year I was charged two hundred euros and nobody warned me."
+      },
+      {
+        "who": "Agent",
+        "text": "That cannot be true. We never charge that much. Anyway, I have another customer waiting, so I will close the ticket and a manager will call you in ten minutes."
+      },
+      {
+        "who": "Customer",
+        "text": "This is unacceptable. I want a written confirmation and I want to speak with a supervisor right now."
+      },
+      {
+        "who": "Agent",
+        "text": "A supervisor will definitely call you today. Goodbye."
+      }
+    ]
+  }
+}

@@ -162,8 +162,40 @@ class ReportTests(SimpleTestCase):
 
     def test_report_has_the_keys_the_frontend_expects(self):
         expected = {"score", "trend", "totalCalls", "avgDuration", "strengths", "improvements", "recommendations", "topSkills",
-                    "positivePercent", "negativePercent", "neutralPercent", "topics", "consistencyScore", "percentile", "csatScore", "rating"}
+                    "positivePercent", "negativePercent", "neutralPercent", "topics", "consistencyScore", "percentile", "csatScore", "rating",
+                    "resolutionRate", "resolvedCalls", "unresolvedCalls", "sentimentShift", "avgTalkRatio", "avgLongestSilence",
+                    "interruptionsPerCall", "scoreDistribution", "callsToReview"}
         self.assertEqual(set(R.build_report([rec(80)])), expected)
+
+    def test_new_kpis(self):
+        recs = [
+            rec(90, resolution="resolved", trajectory="improved", talk_ratio=1.0, longest_silence=2.0, agent_interruptions=0, call_id=1),
+            rec(55, resolution="unresolved", trajectory="worsened", talk_ratio=3.0, longest_silence=6.0, agent_interruptions=2, call_id=2),
+            rec(70, resolution="unclear", trajectory="stable", call_id=3),
+            rec(None, call_id=4),
+        ]
+        r = R.build_report(recs)
+        self.assertEqual((r["resolutionRate"], r["resolvedCalls"], r["unresolvedCalls"]), (33, 1, 2))
+        self.assertEqual(r["sentimentShift"], {"improved": 1, "stable": 1, "worsened": 1, "tracked": 3})
+        self.assertEqual((r["avgTalkRatio"], r["avgLongestSilence"], r["interruptionsPerCall"]), (2.0, 4.0, 1.0))
+        self.assertEqual(r["scoreDistribution"], {"excellent": 1, "good": 1, "needsWork": 1})
+        self.assertEqual(len(r["callsToReview"]), 1)
+        self.assertEqual((r["callsToReview"][0]["callId"], r["callsToReview"][0]["reasons"]),
+                         (2, ["low score", "unresolved", "customer sentiment worsened"]))
+
+    def test_new_kpis_are_none_when_there_is_no_data(self):
+        r = R.build_report([rec(80)])
+        self.assertEqual((r["resolutionRate"], r["avgTalkRatio"], r["avgLongestSilence"], r["interruptionsPerCall"]), (None, None, None, None))
+        self.assertEqual((r["sentimentShift"]["tracked"], r["callsToReview"]), (0, []))
+
+    def test_call_record_reads_behavior_resolution_and_trajectory(self):
+        stages = {"llm": {"analysis": {"resolution": "resolved"}}, "sentiment": {"summary": {"trajectory": "improved"}},
+                  "behavioral": {"analysis": {"words_per_minute": {"talk_ratio": 1.5}, "silence_analysis": {"longest_silence": 3.2},
+                                              "interruption_analysis": {"agent_interruptions": 1}}}}
+        scores = {"quality": {"score": 70.0}, "csat": {"score": 2.5}, "skills": {}}
+        r = R.call_record(stages, scores, "2024-04-01", 200, call_id=9)
+        self.assertEqual((r["call_id"], r["resolution"], r["trajectory"], r["talk_ratio"], r["longest_silence"], r["agent_interruptions"]),
+                         (9, "resolved", "improved", 1.5, 3.2, 1))
 
     def test_call_record_reads_the_pipeline_stages(self):
         stages = {"llm": {"analysis": {"intent": "billing", "strengths": ["a"], "improvements": ["b"], "coaching": ["c"]}},

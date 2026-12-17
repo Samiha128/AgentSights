@@ -30,6 +30,15 @@ export function mapAgentReport(r: any): Report {
     executiveSummary: r.executiveSummary || undefined,
     rating: r.rating,
     aiGenerated: r.aiGenerated ?? false,
+    resolutionRate: r.resolutionRate ?? undefined,
+    resolvedCalls: r.resolvedCalls,
+    unresolvedCalls: r.unresolvedCalls,
+    sentimentShift: r.sentimentShift,
+    avgTalkRatio: r.avgTalkRatio ?? undefined,
+    avgLongestSilence: r.avgLongestSilence ?? undefined,
+    interruptionsPerCall: r.interruptionsPerCall ?? undefined,
+    scoreDistribution: r.scoreDistribution,
+    callsToReview: r.callsToReview,
   };
 }
 

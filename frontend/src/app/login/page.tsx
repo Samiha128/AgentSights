@@ -429,6 +429,31 @@ export default function LoginPage() {
                   </button>
                 </form>
 
+                {process.env.NEXT_PUBLIC_DEMO_MODE === "1" && (
+                  <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                    <p className="text-[12px] font-medium text-slate-200">Demo accounts, one click to fill in</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {[
+                        ["demo_agent", "Agent"],
+                        ["demo_head", "Head of department"],
+                        ["demo_admin", "Admin"],
+                      ].map(([username, label]) => (
+                        <button
+                          key={username}
+                          type="button"
+                          onClick={() => setFormData({ username, password: process.env.NEXT_PUBLIC_DEMO_PASSWORD || "demo-AgentSights-2026" })}
+                          className="rounded-lg border border-white/10 px-3 py-1.5 text-[12px] text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+                      Showcase mode: the sample calls show analysis computed ahead of time by the real pipeline. Uploading your own audio is disabled here.
+                    </p>
+                  </div>
+                )}
+
                 <div className="mt-6 flex items-center justify-center gap-2 text-[11.5px] text-slate-400">
                   <Lock className="h-3.5 w-3.5" />
                   <span>Protected by secure, HTTP-only sessions</span>

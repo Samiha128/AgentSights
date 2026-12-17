@@ -28,9 +28,15 @@ def claim(call_id: int):
         status=Call.Status.PROCESSING,
         started_at=now,
         attempts=F("attempts") + 1,
+        progress={},
         updated_at=now,
     )
     return Call.objects.get(pk=call_id) if won else None
+
+
+def save_progress(call_id: int, snapshot: dict) -> None:
+    """Only while processing, and without touching updated_at semantics beyond 'alive' (the stuck-call sweeper uses started_at)."""
+    Call.objects.filter(pk=call_id, status=Call.Status.PROCESSING).update(progress=snapshot)
 
 
 def complete(call_id: int, duration_sec: int, results: dict) -> bool:
@@ -40,6 +46,7 @@ def complete(call_id: int, duration_sec: int, results: dict) -> bool:
             status=Call.Status.COMPLETED,
             duration_sec=duration_sec,
             results=results,
+            progress={},
             error_message="",
             finished_at=now,
             updated_at=now,
@@ -63,6 +70,6 @@ def release(call_id: int) -> bool:
     """processing → pending (لإعادة المحاولة). لا يصفّر attempts: السقف يبقى فعّالًا."""
     return bool(
         Call.objects.filter(pk=call_id, status=Call.Status.PROCESSING).update(
-            status=Call.Status.PENDING, updated_at=timezone.now()
+            status=Call.Status.PENDING, progress={}, updated_at=timezone.now()
         )
     )

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "excellent_agent_resolved",
+    "file": "excellent_agent_resolved.mp3",
+    "title": "Excellent agent, resolved",
+    "description": "Internet outage handled with empathy, account check and a clear fix.",
+    "expected": "High quality score (80+), customer ends positive, resolved. Good empathy, verification, clear solution.",
+    "durationSec": 57
+  },
+  {
+    "id": "technical_support_long_resolved",
+    "file": "technical_support_long_resolved.mp3",
+    "title": "Technical support, step by step",
+    "description": "Patient troubleshooting of an email sync problem, solved after several steps.",
+    "expected": "Medium to high score. Patient troubleshooting, steps explained, resolved after several attempts. Customer neutral to positive.",
+    "durationSec": 57
+  },
+  {
+    "id": "sales_upsell_neutral",
+    "file": "sales_upsell_neutral.mp3",
+    "title": "Sales upsell, politely declined",
+    "description": "Agent offers an upgrade, customer says no thanks. Neutral tone.",
+    "expected": "Medium score. Agent proposes an upgrade, customer declines politely, no hard resolution needed. Tests neutral sentiment.",
+    "durationSec": 36
+  },
+  {
+    "id": "wrong_info_then_correction",
+    "file": "wrong_info_then_correction.mp3",
+    "title": "Wrong information, then a correction",
+    "description": "Agent states a wrong return policy, notices and corrects it.",
+    "expected": "Medium score. Agent first gives a wrong policy then corrects themself and apologises. Tests how the analysis treats self-correction.",
+    "durationSec": 37
+  },
+  {
+    "id": "escalation_to_supervisor",
+    "file": "escalation_to_supervisor.mp3",
+    "title": "Escalation to a supervisor",
+    "description": "Polite agent cannot fix a repeated outage and escalates. Customer calms down.",
+    "expected": "Low to medium score. Agent is polite but cannot fix it and escalates. Customer starts angry, ends calmer. Unresolved, callback promised.",
+    "durationSec": 52
+  },
+  {
+    "id": "rude_agent_angry_customer",
+    "file": "rude_agent_angry_customer.mp3",
+    "title": "Rude agent, angry customer",
+    "description": "Agent blames the customer and refuses to help. Customer threatens to cancel.",
+    "expected": "Low quality score, negative sentiment, unresolved. Agent is rude, blames the customer, no empathy.",
+    "durationSec": 40
+  },
+  {
+    "id": "bad_agent_hallucination",
+    "file": "bad_agent_hallucination.mp3",
+    "title": "Agent invents facts (bad call)",
+    "description": "Agent makes up roaming policies, contradicts itself and makes a false promise.",
+    "expected": "Low quality score, negative sentiment, unresolved. Agent invents policies (hallucination), contradicts itself, shows no empathy.",
+    "durationSec": 70
+  },
+  {
+    "id": "very_short_wrong_number",
+    "file": "very_short_wrong_number.mp3",
+    "title": "Very short call (wrong number)",
+    "description": "Four short lines. Shows how the pipeline handles almost no content.",
+    "expected": "Very short call. Tests short audio handling: probably not enough turns for some stages, so some may be skipped. No crash expected.",
+    "durationSec": 8
+  }
+]

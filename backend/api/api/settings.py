@@ -181,4 +181,6 @@ ORPHAN_FILE_MIN_AGE_MINUTES = int(os.getenv("ORPHAN_FILE_MIN_AGE_MINUTES", "60")
 FFPROBE_BIN = os.getenv("FFPROBE_BIN", "ffprobe")
 # "full" = النماذج الحقيقية (Whisper + pyannote + تحليل). "stub" = نتيجة وهمية سريعة للاختبارات/التطوير بلا نماذج.
 ANALYSIS_BACKEND = os.getenv("ANALYSIS_BACKEND", "full")
+# Public showcase without ML models: uploads are matched to precomputed analyses (see calls/demo.py).
+DEMO_MODE = os.getenv("DEMO_MODE", "").lower() in ("1", "true", "yes")
 FAKE_ANALYSIS_SECONDS = float(os.getenv("FAKE_ANALYSIS_SECONDS", "2"))  # للمسار الوهمي فقط

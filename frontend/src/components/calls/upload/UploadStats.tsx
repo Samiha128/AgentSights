@@ -17,7 +17,7 @@ const STATS = [
   {
     icon: CheckCircle2,
     label: "Analysis time",
-    value: "~2-5 minutes",
+    value: "a few minutes (CPU)",
     tone: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
   },
 ];

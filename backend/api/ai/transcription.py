@@ -25,8 +25,12 @@ def _load(model_name: str):
     )
 
 
-def transcribe(audio_path: str, model_name: str = DEFAULT_MODEL) -> Transcript:
+def transcribe(audio_path: str, model_name: str = DEFAULT_MODEL, on_progress=None) -> Transcript:
+    """`on_progress(phase, pct)` is optional: phase "loading_model" then "transcribing" (pct 0-100 of the audio done)."""
+    report = on_progress or (lambda phase, pct=None: None)
+    report("loading_model", None)  # first run downloads the model: this can take minutes
     model = _load(model_name)
+    report("transcribing", 0)
     segments_iter, info = model.transcribe(
         audio_path,
         language="en",
@@ -34,13 +38,14 @@ def transcribe(audio_path: str, model_name: str = DEFAULT_MODEL) -> Transcript:
         vad_filter=True,  # يتجاهل الصمت: يقلل الهلوسة (نص مخترع فوق الصمت)
         beam_size=5,
     )
-    segments = [
-        Segment(
+    segments = []
+    for s in segments_iter:  # المولّد يعمل هنا فعليًا: التفريغ كسول
+        segments.append(Segment(
             start=round(s.start, 2),
             end=round(s.end, 2),
             text=s.text.strip(),
             words=[Word(round(w.start, 2), round(w.end, 2), w.word.strip(), round(w.probability, 3)) for w in (s.words or [])],
-        )
-        for s in segments_iter  # المولّد يعمل هنا فعليًا: التفريغ كسول
-    ]
+        ))
+        if info.duration:
+            report("transcribing", 100 * s.end / info.duration)
     return Transcript(language=info.language, duration=round(info.duration, 2), model=f"faster-whisper:{model_name}", segments=segments)

@@ -1,0 +1,14 @@
+# Free-tier showcase image: NO torch, Whisper or pyannote (they need ~8 GB of RAM). Calls are served from precomputed
+# analyses (DEMO_MODE=1, see calls/demo.py). SQLite lives inside the container and is re-seeded at every start.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DEMO_MODE=1 DEBUG=False
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt gunicorn
+COPY . .
+RUN useradd --create-home app && chown -R app:app /app
+USER app
+
+# Render/Fly give the port in $PORT. migrate + seed are fast (seconds); a cold start of a sleeping free service is ~30-60 s.
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_demo && exec gunicorn api.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60"]

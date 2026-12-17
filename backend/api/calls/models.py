@@ -47,6 +47,9 @@ class Call(models.Model):
     # mnin n-chouf l-natayj dyal l-AI.
     results = models.JSONField(null=True, blank=True)
 
+    # Live progress while processing (current step, per-step status/time, transcription %). See ai/progress.py.
+    progress = models.JSONField(default=dict, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -29,6 +29,7 @@ import {
   Bar,
 } from "recharts";
 import { Report } from "./ReportListItem";
+import ReportKpis from "./ReportKpis";
 
 interface ReportDetailModalProps {
   report: Report;
@@ -382,6 +383,8 @@ export default function ReportDetailModal({
               )}
             </div>
           )}
+
+          <ReportKpis report={report} />
 
           {/* ── Skills breakdown ───────────────────────────────────── */}
           {report.topSkills && (

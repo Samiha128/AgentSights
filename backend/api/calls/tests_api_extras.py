@@ -59,7 +59,7 @@ class CallApiExtrasTests(APITestCase):
 
     def test_status_endpoint_is_tiny_and_respects_visibility(self):
         self.client.force_authenticate(self.agent)
-        self.assertEqual(set(self.client.get(f"/api/calls/{self.mine.id}/status/").data), {"id", "status", "error_message", "updated_at"})
+        self.assertEqual(set(self.client.get(f"/api/calls/{self.mine.id}/status/").data), {"id", "status", "error_message", "updated_at", "progress"})
         self.assertEqual(self.client.get(f"/api/calls/{self.theirs.id}/status/").status_code, 404)
 
     def test_queue_status_counts_only_what_the_user_may_see(self):

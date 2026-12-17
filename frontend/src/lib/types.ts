@@ -21,7 +21,21 @@ export interface RubricItem {
   evidence: string; // exact quote from the transcript
 }
 
+/** Behaviour + sentiment numbers of one call (rule-based, from the pipeline stages). A field is null when its stage was skipped. */
+export interface CallKpis {
+  trajectory: "improved" | "stable" | "worsened" | null;
+  customerStart: number | null; // customer sentiment in the first half of the call, -1 (negative) .. +1 (positive)
+  customerEnd: number | null; // same, second half
+  talkRatio: number | null; // agent words / customer words
+  agentWpm: number | null;
+  longestSilence: number | null; // seconds
+  silencePercent: number | null;
+  agentInterruptions: number | null;
+  customerInterruptions: number | null;
+}
+
 export interface CallDetail extends CallRow {
+  kpis: CallKpis;
   originalFilename: string;
   errorMessage: string;
   summary: string | null;
@@ -31,5 +45,5 @@ export interface CallDetail extends CallRow {
   improvements: string[];
   coaching: string[];
   rubric: RubricItem[];
-  turns: { role: string; text: string }[];
+  turns: { role: string; text: string; start?: number; end?: number }[];
 }

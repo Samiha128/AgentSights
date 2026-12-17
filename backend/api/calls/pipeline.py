@@ -64,7 +64,7 @@ def _public_error(exc: Exception) -> str:
     return str(exc) if isinstance(exc, safe) else "Stage failed unexpectedly."
 
 
-def analyze(path: str, duration_sec: int) -> dict:
+def analyze(path: str, duration_sec: int, progress=None) -> dict:
     """
     مراحل معزولة: النسخ إلزامي (إن فشل تفشل المكالمة)، وما بعده اختياري يُسجَّل نجاحه أو فشله.
     مكالمة بنسخ سليم وفصل فاشل خير من مكالمة ضائعة كلها.
@@ -74,24 +74,34 @@ def analyze(path: str, duration_sec: int) -> dict:
 
     from ai import behavior, behavior_summary, diarization, llm_analysis, scoring, sentiment, transcription
     from ai.contract import Turn
+    from ai.progress import ProgressTracker
 
+    progress = progress or ProgressTracker()  # no tracker given (tests, scripts): a silent one
     stages: dict[str, dict] = {}
 
     def timed(name, fn):
+        progress.start(name)
         t0 = time.monotonic()
         try:
             out = fn()
-            stages[name] = {"status": "ok", "ms": int((time.monotonic() - t0) * 1000)}
+            ms = int((time.monotonic() - t0) * 1000)
+            stages[name] = {"status": "ok", "ms": ms}
+            progress.finish(name, "ok", ms)
             return out
         except Exception as exc:  # مرحلة اختيارية: نعزل فشلها
             log.exception("Stage %s failed", name)
-            stages[name] = {"status": "failed", "ms": int((time.monotonic() - t0) * 1000), "error": _public_error(exc)}
+            ms = int((time.monotonic() - t0) * 1000)
+            stages[name] = {"status": "failed", "ms": ms, "error": _public_error(exc)}
+            progress.finish(name, "failed", ms)
             return None
 
     # 1) النسخ: إلزامي، الاستثناء يصعد ويُفشل المكالمة
+    progress.start("transcription", "loading_model")
     t0 = time.monotonic()
-    transcript = transcription.transcribe(path)
-    stages["transcription"] = {"status": "ok", "ms": int((time.monotonic() - t0) * 1000), "model": transcript.model}
+    transcript = transcription.transcribe(path, on_progress=lambda phase, pct=None: progress.update(phase, pct))
+    ms = int((time.monotonic() - t0) * 1000)
+    stages["transcription"] = {"status": "ok", "ms": ms, "model": transcript.model}
+    progress.finish("transcription", "ok", ms)
 
     # 2) فصل المتحدثين → أدوار
     turns: list[Turn] = []
@@ -102,6 +112,7 @@ def analyze(path: str, duration_sec: int) -> dict:
             turns = diarization.label_roles(diarization.assign_speakers(transcript, segments))
     else:
         stages["diarization"] = {"status": "skipped", "reason": "no speech detected"}
+        progress.skip("diarization", "no speech detected")
 
     # بلا فصل ناجح نعرض النص على الأقل، بأدوار غير معروفة
     display = turns or [Turn("UNKNOWN", "unknown", s.start, s.end, s.text) for s in transcript.segments]
@@ -116,6 +127,8 @@ def analyze(path: str, duration_sec: int) -> dict:
         out = timed("behavioral", run_behavior)
         behavioral = {**stages["behavioral"], **(out or {})}
     stages["behavioral"] = behavioral
+    if behavioral.get("status") == "skipped":
+        progress.skip("behavioral", behavioral["reason"])
 
     # 4) Sentiment dyal customer: nafs l qa3ida, katkhtaj turns b adwar m3roufa, w ila fchlat ma katw93ch l call.
     sentiment_stage = {"status": "skipped", "reason": "speaker roles unavailable"}
@@ -123,6 +136,8 @@ def analyze(path: str, duration_sec: int) -> dict:
         out = timed("sentiment", lambda: sentiment.analyze_sentiment(turns))
         sentiment_stage = {**stages["sentiment"], **(out or {})}
     stages["sentiment"] = sentiment_stage
+    if sentiment_stage.get("status") == "skipped":
+        progress.skip("sentiment", sentiment_stage["reason"])
 
     # 5) LLM analysis (summary, intent, resolution, rubric with evidence, coaching). Optional like the others:
     # no key = skipped, provider down = failed, and the call keeps everything computed above.
@@ -134,6 +149,8 @@ def analyze(path: str, duration_sec: int) -> dict:
         else:
             llm_stage = {"status": "skipped", "reason": "LLM_API_KEY is not set"}
     stages["llm"] = llm_stage
+    if llm_stage.get("status") == "skipped":
+        progress.skip("llm", llm_stage["reason"])
 
     # 6) Dashboard numbers (quality score, skills, estimated CSAT): pure formulas over the stages above, no AI.
     # Works with whatever is available (e.g. no LLM -> quality = behavioural score only) and says what it used.
@@ -142,6 +159,7 @@ def analyze(path: str, duration_sec: int) -> dict:
         stages["scoring"] = {**stages["scoring"], **(out or {})}
     else:
         stages["scoring"] = {"status": "skipped", "reason": "no behavioral or sentiment result"}
+        progress.skip("scoring", "no behavioral or sentiment result")
 
     return {
         "schema_version": SCHEMA_VERSION,
