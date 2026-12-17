@@ -6,7 +6,7 @@ env/
 
 # Next.js / build output
 .next/
-out/
+espeak/
 dist/
 build/
 *.tsbuildinfo
