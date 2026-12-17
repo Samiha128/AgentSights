@@ -1,0 +1,15 @@
+# Netlify settings for the AgentSights demo frontend (base directory: frontend).
+# The browser only ever talks to THIS site; /api/* is proxied to the Django backend, so the login cookies are
+# first-party (SameSite=Lax works) and no CORS is needed.
+
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://agentsights-3bfd4838.reverhost.com/api/:splat"   # change it if the backend address changes
+  status = 200
+  force = true
