@@ -22,8 +22,10 @@ export interface QueueStatus {
   failed_today: number;
 }
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+// Production builds talk to the SAME site (/api, proxied to the backend by Netlify/Next), so a forgotten env var can no
+// longer send the browser to localhost. Local development keeps the direct backend address.
+const DEFAULT_API_URL = process.env.NODE_ENV === "production" ? "/api" : "http://localhost:8000/api";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
 
 // Create axios instance — withCredentials sends httpOnly cookies automatically
 export const api = axios.create({
@@ -229,7 +231,7 @@ export const companiesApi = {
 const MOCK_API_KEY = process.env.NEXT_PUBLIC_MOCK_API_KEY || "";
 
 const MOCK_BASE_URL =
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api") +
+  API_BASE_URL +
   "/mock-callcenter";
 
 export const mockApi = axios.create({
