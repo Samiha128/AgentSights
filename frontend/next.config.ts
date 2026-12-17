@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   // Django URLs end with "/": do not let Next redirect /api/users/login/ to /api/users/login.
   skipTrailingSlashRedirect: true,
   async rewrites() {
-    return backend ? [{ source: "/api/:path*", destination: `${backend}/api/:path*` }] : [];
+    // `:path(.*)` (not `:path*`) keeps the trailing slash: with `:path*` Next forwards /api/users/login/ as
+    // /api/users/login, Django answers with a redirect back to the slash URL, and the browser loops (ERR_TOO_MANY_REDIRECTS).
+    return backend ? [{ source: "/api/:path(.*)", destination: `${backend}/api/:path` }] : [];
   },
 };
 
