@@ -1,0 +1,14 @@
+# The deployable app is the Next.js frontend in ./frontend (npm, package-lock.json).
+# The Django backend in ./backend is not deployed by Netlify; /api/* is proxied to it
+# from frontend/netlify.toml.
+#
+# Because `base` points at ./frontend, Netlify also loads frontend/netlify.toml during
+# the build; keep the [build] settings in both files in sync.
+
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
