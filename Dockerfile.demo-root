@@ -1,0 +1,13 @@
+# Same image as backend/api/Dockerfile.demo, but for hosts that always build from the REPOSITORY ROOT
+# (no "root directory" / "build context" setting). manage.py lives in backend/api, so we copy that folder to /app.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DEMO_MODE=1 DEBUG=False
+WORKDIR /app
+COPY backend/api/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt gunicorn
+COPY backend/api/ .
+RUN useradd --create-home app && chown -R app:app /app
+USER app
+
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_demo && exec gunicorn api.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60"]
